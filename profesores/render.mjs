@@ -44,9 +44,10 @@ ${fila("Especialidad", c(p.especialidades))}${fila("Niveles", c(p.niveles))}${fi
 <div class="locked">${lock}<div><div class="l-t">Contacto de ${nombre1}</div><div class="l-m">+•• ••• ••• •••• · ••••@••••</div></div></div>
 <input type="text" name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name" maxlength="100">
 <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required>
+<label class="consent"><input type="checkbox" name="consent" required><span>Quiero recibir el contacto ahora mismo y acepto que, una vez entregado, no hay devolución. Ver <a href="/terminos.html#directorio" target="_blank" rel="noopener">condiciones</a>.</span></label>
 <button class="btn" type="submit">Reservar primera clase · ${precio(p.precio_hora)}</button>
 <div class="msg-err" id="err" role="alert"></div>
-<p class="legal">Cuando se confirma el pago, se desbloquea el contacto. Los profesores son independientes y no trabajan para Saison. Al continuar aceptás los <a href="/terminos.html">términos</a>.</p>
+<p class="legal">Cuando se confirma el pago, se desbloquea el contacto. Los profesores son independientes y no trabajan para Saison.</p>
 </form></div></div>`;
 }
 export function jsonLdFicha(p) {

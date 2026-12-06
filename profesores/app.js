@@ -58,7 +58,7 @@ async function ficha() {
     const btn = f.querySelector("button"), err = document.getElementById("err");
     err.textContent = ""; btn.disabled = true;
     try {
-      const r = await fetch(`${C.url}/functions/v1/profesores-checkout`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: f.dataset.slug, email: f.email.value, nombre: f.nombre.value }) });
+      const r = await fetch(`${C.url}/functions/v1/profesores-checkout`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: f.dataset.slug, email: f.email.value, nombre: f.nombre.value, consent: f.consent.checked }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error || "error");
       location.href = j.url;

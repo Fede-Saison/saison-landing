@@ -51,6 +51,10 @@ body{background:linear-gradient(180deg,#F1F3FB 0,var(--paper) 360px)}
 .filters select.activo{border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(10,58,242,.12);color:var(--cobalt);font-weight:600}
 :focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
 .count{font-size:13.5px;color:var(--muted)}
+.orden-nota{font-size:13px;color:var(--soft);margin:-6px 0 18px}.orden-nota a{color:inherit}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:2px 0 14px;cursor:pointer}
+.reserva .consent input{width:18px;min-height:18px;height:18px;margin:2px 0 0;padding:0;flex-shrink:0;accent-color:var(--cobalt)}
+.consent a{color:var(--cobalt)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
 .pcard{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:20px;text-decoration:none;color:var(--night);box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
 .pcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-up);border-color:rgba(10,58,242,.35)}
