@@ -1,11 +1,27 @@
 {
   "buildCommand": "node scripts/build-profesores.mjs",
+  "outputDirectory": ".",
   "redirects": [
-    { "source": "/employeurs.html", "destination": "/employeurs", "permanent": false },
-    { "source": "/LUCASSAISON", "destination": "/?utm_source=lucas&utm_medium=reel&utm_campaign=francia", "permanent": false },
-    { "source": "/lucassaison", "destination": "/?utm_source=lucas&utm_medium=reel&utm_campaign=francia", "permanent": false }
+    {
+      "source": "/employeurs.html",
+      "destination": "/employeurs",
+      "permanent": false
+    },
+    {
+      "source": "/LUCASSAISON",
+      "destination": "/?utm_source=lucas&utm_medium=reel&utm_campaign=francia",
+      "permanent": false
+    },
+    {
+      "source": "/lucassaison",
+      "destination": "/?utm_source=lucas&utm_medium=reel&utm_campaign=francia",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/profesores/:slug", "destination": "/profesores/ficha.html" }
+    {
+      "source": "/profesores/:slug",
+      "destination": "/profesores/ficha.html"
+    }
   ]
 }
