@@ -6,14 +6,15 @@ const orden = (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (a.orden_manual ?
 
 async function listado() {
   const box = document.getElementById("cards");
-  if (!box || !C.url) return;
+  if (!box) return;
+  if (!C.url) { initFiltros(); return; }
   try {
     const data = await rest("select=*");
-    if (!Array.isArray(data)) return;
+    if (!Array.isArray(data)) { initFiltros(); return; }
     data.sort(orden);
     box.innerHTML = data.length ? data.map(cardHTML).join("") : '<p class="empty">Estamos sumando profesores. Volvé pronto.</p>';
     initFiltros();
-  } catch (e) { /* queda el HTML prerenderizado */ }
+  } catch (e) { initFiltros(); /* queda el HTML prerenderizado */ }
 }
 function initFiltros() {
   const sel = (id) => document.getElementById(id);
@@ -23,12 +24,20 @@ function initFiltros() {
   sel("f-pais").innerHTML = '<option value="">País</option>' + paises.map((p) => `<option>${esc(p)}</option>`).join("");
   const aplicar = () => {
     const pa = sel("f-pais").value, pr = sel("f-precio").value, ni = sel("f-nivel").value;
+    let n = 0;
     cards.forEach((c) => {
       const ok = (!pa || c.dataset.pais === pa) && (!pr || Number(c.dataset.precio) <= Number(pr)) && (!ni || c.dataset.nivel.split(",").includes(ni));
       c.style.display = ok ? "" : "none";
+      if (ok) n++;
     });
+    ["f-pais", "f-precio", "f-nivel"].forEach((i) => sel(i).classList.toggle("activo", !!sel(i).value));
+    const cnt = sel("count"); if (cnt) cnt.textContent = `${n} ${n === 1 ? "profesor" : "profesores"}`;
+    const box = sel("cards"); let msg = box.querySelector(".sin-res");
+    if (!n && !msg) { box.insertAdjacentHTML("beforeend", '<p class="sin-res">Ningún profesor cumple esos filtros. Probá quitando alguno.</p>'); }
+    else if (n && msg) msg.remove();
   };
   ["f-pais", "f-precio", "f-nivel"].forEach((i) => sel(i).addEventListener("change", aplicar));
+  aplicar();
 }
 
 async function ficha() {
