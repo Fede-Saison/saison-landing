@@ -1,0 +1,6 @@
+
+# directorio: lo genera el build
+profesores/config.js
+profesores/*/index.html
+!profesores/gracias/index.html
+sitemap-profesores.xml

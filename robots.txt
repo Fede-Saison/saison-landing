@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://www.saisonfr.com/sitemap.xml
+Sitemap: https://www.saisonfr.com/sitemap-profesores.xml
