@@ -40,7 +40,7 @@ ${fila("Especialidad", c(p.especialidades))}${fila("Niveles", c(p.niveles))}${fi
 </dl></div></div>
 <form class="reserva" id="reserva" data-slug="${esc(p.slug)}">
 <div class="r-price">${precio(p.precio_hora)}<small> / hora</small></div>
-<p class="r-note">Pagás solo la primera clase, por Saison. Las siguientes las acordás directo con ${nombre1}.</p>
+<p class="r-note">Pagás solo la primera clase, por Saison. Las siguientes las acordás directo con ${nombre1}. Si no responde en 7 días hábiles, te ponemos en contacto con otro profe de igual o menor tarifa.</p>
 <div class="locked">${lock}<div><div class="l-t">Contacto de ${nombre1}</div><div class="l-m">+•• ••• ••• •••• · ••••@••••</div></div></div>
 <input type="text" name="nombre" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="name" maxlength="100">
 <input type="email" name="email" placeholder="Tu email" aria-label="Tu email" autocomplete="email" required>
