@@ -22,6 +22,10 @@
     {
       "source": "/profesores/:slug",
       "destination": "/profesores/ficha.html"
+    },
+    {
+      "source": "/profesores/:slug/",
+      "destination": "/profesores/ficha.html"
     }
   ]
 }
