@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Revisar ofertas</title>
+<style>
+body{margin:0;background:#F5F3EC;color:#0B1426;font:16px/1.5 Inter,system-ui,sans-serif;padding:16px;max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 16px}
+.c{background:#fff;border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.c h2{font-size:18px;margin:0 0 4px}.m{color:#5b6475;font-size:14px;margin:0 0 10px}
+.k{font-size:12px;color:#5b6475;margin:12px 0 2px}.v{margin:0;white-space:pre-wrap;word-break:break-word}
+.d{border-top:1px solid #e6e2d6;margin-top:12px;padding-top:4px}
+.b{display:flex;gap:10px;margin-top:16px}
+button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px;cursor:pointer}
+.ok{background:#0A3AF2;color:#fff}.no{background:#e9e5d8;color:#0B1426}
+input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d6d1c2;border-radius:8px;margin-top:10px}
+#e{color:#b00020}
+</style></head><body>
+<h1>Ofertas para revisar</h1><div id="e"></div><div id="l">Cargando…</div>
+<script>
+var API='https://bipboatssbxxneukqxdk.supabase.co/functions/v1/revisar-ofertas';
+var K=''; try{ var m=location.hash.match(/k=([0-9a-f]+)/); if(m){localStorage.setItem('rk',m[1]); history.replaceState(null,'',location.pathname);} K=localStorage.getItem('rk')||''; }catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function f(k,v){return v?'<div class="k">'+k+'</div><p class="v">'+esc(v)+'</p>':''}
+function req(o){o=o||{};o.headers={'x-key':K,'content-type':'application/json'};return fetch(API,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+function cargar(){
+  if(!K){document.getElementById('l').textContent='Falta la clave. Abrí el link completo que te pasó Claude.';return}
+  req().then(function(j){
+    var l=document.getElementById('l');
+    if(!j.items.length){l.innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
+    l.innerHTML=j.items.map(function(p){var o=p.oferta||{};
+      return '<div class="c" data-id="'+esc(p.id)+'"><h2>'+esc(o.titulo||p.poste)+' · '+esc(o.localidad||p.localidad)+'</h2>'
+      +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+'</p>'
+      +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
+      +f('Descripción (ES)',o.descripcion_es)
+      +'<div class="d">'+f('Lo que cargó el empleador',[p.poste,p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
+      +'<input placeholder="Motivo si rechazás (opcional)">'
+      +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button></div></div>'}).join('')
+  }).catch(function(e){document.getElementById('l').textContent='';document.getElementById('e').textContent=e.message})
+}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button[data-a]');if(!b)return;var c=b.closest('.c');
+  if(b.dataset.a==='aprobar'&&!confirm('¿Publicar esta oferta ahora?'))return;
+  b.disabled=true;b.textContent='…';
+  req({method:'POST',body:JSON.stringify({id:c.dataset.id,accion:b.dataset.a,motivo:c.querySelector('input').value})})
+   .then(function(){c.remove();if(!document.querySelector('.c'))cargar()}).catch(function(e){alert(e.message);b.disabled=false;b.textContent=b.dataset.a==='aprobar'?'Aprobar y publicar':'Rechazar'})
+});
+cargar();
+</script></body></html>
