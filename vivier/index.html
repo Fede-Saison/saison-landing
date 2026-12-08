@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu perfil en el vivier · Saison</title>
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/profesores/style.css"><link rel="stylesheet" href="/ofertas/style.css">
+<style>.viv{max-width:560px;margin:0 auto;padding:12vh 0 8vh}.viv p{font-size:17px;line-height:1.65;color:rgba(11,20,38,.78)}.viv button{font:600 16px 'Hanken Grotesk',sans-serif;background:#0A3AF2;color:#F5F3EC;border:0;border-radius:8px;padding:13px 26px;cursor:pointer;margin-top:12px}.viv button:disabled{opacity:.6;cursor:default}.viv button:focus-visible{outline:3px solid #0B1426;outline-offset:2px}.viv a.sec{color:#0B1426;margin-left:16px}</style></head>
+<body><nav><a href="/" class="logo"><div class="logo-grid"><span></span><span></span><span></span><span></span></div><span class="logo-name">Saison</span></a></nav>
+<main class="of-wrap"><div class="viv" id="viv" aria-live="polite"><h1>Un momento…</h1></div></main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),t=q.get('t'),r=q.get('r'),box=document.getElementById('viv');
+  var API=(location.hostname==='www.saisonfr.com'||location.hostname==='saisonfr.com')
+    ?'https://bipboatssbxxneukqxdk.supabase.co/functions/v1/vivier-consentimiento'
+    :'https://fozojvdriqvpnoaoqarr.supabase.co/functions/v1/vivier-consentimiento';
+  function set(h,p,extra){box.innerHTML='';var e=document.createElement('h1');e.textContent=h;box.appendChild(e);if(p){var x=document.createElement('p');x.textContent=p;box.appendChild(x)}if(extra)box.appendChild(extra)}
+  if(!t||(r!=='si'&&r!=='no')){set('Link inválido','Revisá que hayas abierto el link completo del mail, o escribinos a contact@saisonfr.com.');return}
+  var si=r==='si';
+  var b=document.createElement('button');b.type='button';b.textContent=si?'Confirmar: incluir mi perfil':'Confirmar: no incluir mi perfil';
+  set(si?'¿Incluimos tu perfil en el vivier?':'¿No incluimos tu perfil?',
+      si?'Los empleadores verán tu perfil de forma anónima (puesto, francés, disponibilidad). Tus datos de contacto solo se comparten si un empleador te elige y vos aceptás.'
+        :'Tu perfil no se mostrará a ningún empleador. Podés seguir usando la app con normalidad.',b);
+  b.addEventListener('click',function(){
+    b.disabled=true;b.textContent='Guardando…';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,respuesta:r})})
+      .then(function(x){return x.json().then(function(j){return {ok:x.ok,j:j}})})
+      .then(function(o){
+        if(!o.ok)throw new Error(o.j&&o.j.error||'error');
+        var a=document.createElement('a');a.href='https://app.saisonfr.com/?utm_source=vivier';a.className='btn-cta';a.textContent='Ir a la app';
+        set(si?'Listo, tu perfil está en el vivier':'Listo, tu perfil no se mostrará',si?'Gracias. Podés cambiar de opinión cuando quieras escribiendo a contact@saisonfr.com.':'Gracias por avisarnos. Podés cambiar de opinión escribiendo a contact@saisonfr.com.',a);
+      }).catch(function(){b.disabled=false;b.textContent='Reintentar';var p=document.createElement('p');p.textContent='No pudimos guardarlo. Probá de nuevo en un momento.';box.appendChild(p)});
+  });
+})();
+</script></body></html>
