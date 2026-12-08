@@ -4,3 +4,9 @@ profesores/config.js
 profesores/*/index.html
 !profesores/gracias/index.html
 sitemap-profesores.xml
+
+# ofertas: lo genera el build
+ofertas/*/
+!ofertas/
+sitemap-ofertas.xml
+ofertas/index.html

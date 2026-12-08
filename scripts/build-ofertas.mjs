@@ -1,0 +1,126 @@
+// Genera las paginas publicas de ofertas (SEO/GEO) a partir de la vista ofertas_publicas.
+// La vista NO tiene nombre de establecimiento, email ni origen; aun asi este script solo usa las columnas listadas abajo.
+// Sin SUPABASE_URL / SUPABASE_ANON_KEY no genera nada (el sitio sigue funcionando).
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { esc, SITE } from "../profesores/render.mjs";
+
+const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
+const APP = "https://app.saisonfr.com";
+const COLS = "id,titulo,region,localidad,puesto,salario,alojamiento,alojamiento_nota,descripcion,temporada,horario,contrato,tipo_establecimiento,fecha_publicacion,created_at";
+const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap";
+const MIN_PAGINA = 5;      // regiones/puestos con menos ofertas no tienen pagina propia (contenido pobre)
+const MAX_LISTA = 120;     // ofertas por pagina de listado
+const DIAS_VIGENCIA = 60;  // las ofertas se borran solas a los 60 dias
+
+if (!URL_ || !ANON) { console.log("Ofertas: sin credenciales, no se generan paginas."); process.exit(0); }
+
+let ofertas = [];
+if (process.env.FIXTURE) ofertas = JSON.parse(readFileSync(process.env.FIXTURE, "utf8"));
+else {
+  const r = await fetch(`${URL_}/rest/v1/ofertas_publicas?select=${COLS}&order=fecha_publicacion.desc.nullslast,created_at.desc&limit=2000`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
+  if (!r.ok) { console.error("Ofertas: no pude leer la vista (HTTP " + r.status + "). No se generan paginas."); process.exit(0); }
+  ofertas = await r.json();
+}
+if (!ofertas.length) { console.log("Ofertas: vista vacia, no se generan paginas."); process.exit(0); }
+
+const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const fecha = (o) => (o.fecha_publicacion || String(o.created_at).slice(0, 10));
+const sumaDias = (iso, d) => { const t = new Date(iso + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + d); return t.toISOString(); };
+const limpio = (s) => { const t = String(s ?? "").trim(); return t && !/^consultar/i.test(t) ? t : ""; };
+for (const o of ofertas) { o.slug = `${slug(o.titulo)}-${slug(o.localidad)}-${String(o.id).slice(0, 8)}`; o.url = `/ofertas/${o.slug}/`; }
+
+const regiones = {}, puestos = {};
+for (const o of ofertas) { (regiones[o.region] ||= []).push(o); (puestos[o.puesto] ||= []).push(o); }
+const regPag = Object.entries(regiones).filter(([k, v]) => k && v.length >= MIN_PAGINA && k !== "Otras").map(([k, v]) => ({ nombre: k, slug: slug(k), lista: v }));
+const puePag = Object.entries(puestos).filter(([k, v]) => k && v.length >= MIN_PAGINA && k !== "Otro").map(([k, v]) => ({ nombre: k, slug: slug(k), lista: v }));
+const conAloj = ofertas.filter((o) => o.alojamiento);
+
+const NAV = `<nav><a href="/" class="logo"><div class="logo-grid"><span></span><span></span><span></span><span></span></div><span class="logo-name">Saison</span></a><div style="display:flex;align-items:center;gap:24px"><a href="/ofertas/" class="nav-back">Ofertas</a><a href="/programa-saisonniers.html" class="nav-back">Programa</a><a href="${APP}/?utm_source=ofertas" class="nav-cta">Entrar gratis</a></div></nav>`;
+const FOOT = `<footer><div class="ft-top"><div><a href="/" class="logo"><div class="logo-grid"><span></span><span></span><span></span><span></span></div><span class="logo-name" style="color:var(--bone)">Saison</span></a><p class="ft-tagline">Ofertas de temporada en Francia, en español, con alojamiento incluido.</p></div><div class="ft-cols"><div class="ft-col"><h4>Ofertas</h4><a href="/ofertas/">Todas las ofertas</a><a href="/ofertas/con-alojamiento/">Con alojamiento</a>${regPag.slice(0, 4).map((r) => `<a href="/ofertas/region/${r.slug}/">${esc(r.nombre)}</a>`).join("")}</div><div class="ft-col"><h4>Saison</h4><a href="/">Inicio</a><a href="/blog">Blog</a><a href="/programa-saisonniers.html">Programa Saisonniers</a></div><div class="ft-col"><h4>Legal</h4><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></div></div></div><div class="ft-bottom"><span>© 2026 Saison.</span><span>SMIC 2026 · €12,31/h</span></div></footer>`;
+
+function pagina({ title, desc, path, body, ld = [], noindex = false }) {
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
+<link rel="canonical" href="${SITE}${path}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Saison"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
+<link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="${FONTS}" rel="stylesheet"><link rel="stylesheet" href="/profesores/style.css"><link rel="stylesheet" href="/ofertas/style.css">
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
+</head><body>${NAV}${body}${FOOT}<script src="/ofertas/filtro.js" defer></script></body></html>`;
+}
+const w = (f, c) => { mkdirSync(f.split("/").slice(0, -1).join("/") || ".", { recursive: true }); writeFileSync(f, c); };
+
+const lugar = (o) => `${esc(o.localidad)}${o.region && o.region !== "Otras" ? " · " + esc(o.region) : ""}`;
+function card(o) {
+  const det = [limpio(o.contrato) && esc(o.contrato), limpio(o.salario) && esc(o.salario)].filter(Boolean).join(" · ");
+  return `<a class="ocard" href="${o.url}" data-aloj="${o.alojamiento ? 1 : 0}"><div class="oc-main"><div class="oc-t">${esc(o.titulo)}</div><div class="oc-s">${lugar(o)}</div>${det ? `<div class="oc-d">${det}</div>` : ""}</div><span class="badge ${o.alojamiento ? "si" : "no"}">${o.alojamiento ? "Alojamiento incluido" : "Sin alojamiento"}</span></a>`;
+}
+const TOG = `<button type="button" class="tog" id="tog-aloj" aria-pressed="false"><span class="tog-t"><span class="tog-k"></span></span>Solo con alojamiento incluido</button>`;
+const chipsNav = (act) => `<div class="chips-nav"><a class="cn${act === "todas" ? " on" : ""}" href="/ofertas/">Todas</a><a class="cn${act === "aloj" ? " on" : ""}" href="/ofertas/con-alojamiento/">Con alojamiento</a>${regPag.map((r) => `<a class="cn${act === "r-" + r.slug ? " on" : ""}" href="/ofertas/region/${r.slug}/">${esc(r.nombre)}</a>`).join("")}${puePag.map((p) => `<a class="cn${act === "p-" + p.slug ? " on" : ""}" href="/ofertas/puesto/${p.slug}/">${esc(p.nombre)}</a>`).join("")}</div>`;
+const CTA = `<div class="cta-box"><div><div class="cta-t">Mirá todas las ofertas sin cuenta. Creá tu cuenta gratis para postular.</div><p>Con tu cuenta subís tu CV una vez, ves el contacto de cada oferta y postulás con una carta en francés.</p></div><a class="btn-cta" href="${APP}/?utm_source=ofertas">Crear cuenta gratis</a></div>`;
+const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) });
+const listLd = (nombre, lista) => ({ "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: lista.slice(0, 50).map((o, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + o.url })) });
+
+function listado({ path, h1, lead, texto = "", lista, act, title, desc, crumbs }) {
+  const vis = lista.slice(0, MAX_LISTA);
+  const body = `<main class="of-wrap"><div class="of-crumb">${crumbs.map(([n, u]) => (u ? `<a href="${u}">${esc(n)}</a>` : esc(n))).join(" / ")}</div><h1>${esc(h1)}</h1><p class="of-lead">${lead}</p>${chipsNav(act)}<div class="of-bar">${TOG}<span class="count" id="of-count" data-total="${vis.length}">${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"}${lista.length > vis.length ? ` · mostrando las ${vis.length} más recientes` : ""}</span></div><div class="of-list" id="of-list">${vis.map(card).join("")}</div>${CTA}${texto ? `<section class="of-texto">${texto}</section>` : ""}</main>`;
+  w(path.slice(1) + "index.html", pagina({ title, desc, path, body, ld: [listLd(h1, vis), crumbLd(crumbs.map(([n, u]) => [n, u || path]))] }));
+}
+
+const TEXTO_BASE = `<h2>Cómo funciona el trabajo de temporada en Francia</h2><p>La temporada de invierno va de diciembre a abril, en los Alpes y los Pirineos. La de verano va de abril a octubre, en la Costa Azul, la Costa Atlántica y Córcega. El SMIC 2026 es de €12,31 la hora bruto, unos €1.477 netos al mes por 35 horas, y en hospitalidad lo normal son 39 a 43 horas con horas extra pagadas. Muchos contratos incluyen alojamiento y comida. Para postular necesitás poder trabajar en Francia: pasaporte de la Unión Europea, titre de séjour o visa Working Holiday aprobada o en trámite avanzado.</p>`;
+
+// /ofertas/
+const recientes = ofertas.slice(0, 48);
+listado({ path: "/ofertas/", h1: "Trabajo de temporada en Francia con alojamiento incluido", lead: `Ofertas actualizadas de hotelería y restauración en Francia, en español. Hoy hay ${ofertas.length} ofertas activas, ${conAloj.length} con alojamiento incluido. Las ves sin cuenta; para postular creás tu cuenta gratis.`, lista: recientes, act: "todas", crumbs: [["Inicio", "/"], ["Ofertas", ""]], title: "Trabajo de temporada en Francia con alojamiento incluido · Saison", desc: `${ofertas.length} ofertas de trabajo de temporada en Francia en hotelería y restauración, en español, con alojamiento incluido. Mirá las ofertas y postulá gratis en Saison.`, texto: TEXTO_BASE });
+const totalNote = ofertas.length;
+// /ofertas/con-alojamiento/
+listado({ path: "/ofertas/con-alojamiento/", h1: "Ofertas de trabajo en Francia con alojamiento incluido", lead: `${conAloj.length} ofertas de temporada en Francia donde el empleador incluye alojamiento. Es la forma de ahorrar casi todo tu sueldo neto durante la temporada.`, lista: conAloj, act: "aloj", crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], ["Con alojamiento", ""]], title: "Trabajo en Francia con alojamiento incluido · Ofertas · Saison", desc: `${conAloj.length} ofertas de trabajo de temporada en Francia con alojamiento incluido en hotelería y restauración. Mirá las ofertas y postulá gratis.`, texto: TEXTO_BASE });
+// regiones
+const REG_TXT = { "Alpes / Saboya": "La zona de esquí: temporada de invierno de diciembre a abril.", "Pirineos": "Estaciones de esquí del sur: temporada de invierno de diciembre a abril.", "Costa Azul": "Temporada de verano, de abril a octubre.", "Córcega": "Temporada de verano, de abril a octubre.", "Costa Atlántica": "Temporada de verano, de abril a octubre." };
+for (const r of regPag) {
+  const nAloj = r.lista.filter((o) => o.alojamiento).length;
+  listado({ path: `/ofertas/region/${r.slug}/`, h1: `Trabajo de temporada en ${r.nombre}`, lead: `${r.lista.length} ofertas de hotelería y restauración en ${esc(r.nombre)}, ${nAloj} con alojamiento incluido. ${REG_TXT[r.nombre] || ""}`, lista: r.lista, act: "r-" + r.slug, crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], [r.nombre, ""]], title: `Trabajo de temporada en ${r.nombre} · Ofertas con alojamiento · Saison`, desc: `${r.lista.length} ofertas de trabajo de temporada en ${r.nombre} (Francia) en hotelería y restauración, ${nAloj} con alojamiento incluido. Postulá gratis en Saison.`, texto: TEXTO_BASE });
+}
+for (const p of puePag) {
+  const nAloj = p.lista.filter((o) => o.alojamiento).length;
+  listado({ path: `/ofertas/puesto/${p.slug}/`, h1: `Trabajo de ${p.nombre.toLowerCase()} en Francia`, lead: `${p.lista.length} ofertas de temporada para ${esc(p.nombre.toLowerCase())} en Francia, ${nAloj} con alojamiento incluido.`, lista: p.lista, act: "p-" + p.slug, crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], [p.nombre, ""]], title: `Trabajo de ${p.nombre.toLowerCase()} en Francia · Ofertas de temporada · Saison`, desc: `${p.lista.length} ofertas de trabajo de ${p.nombre.toLowerCase()} en Francia, de temporada, ${nAloj} con alojamiento incluido. Postulá gratis en Saison.`, texto: TEXTO_BASE });
+}
+
+// salario -> JSON-LD
+function baseSalary(s) {
+  const t = String(s || ""); const m = t.match(/€\s*([\d.]+(?:,\d+)?)/); if (!m) return null;
+  const v = parseFloat(m[1].replace(/\./g, "").replace(",", ".")); if (!isFinite(v) || v <= 0) return null;
+  const u = /hora|\/h\b/i.test(t) ? "HOUR" : /mes/i.test(t) ? "MONTH" : null; if (!u) return null;
+  return { "@type": "MonetaryAmount", currency: "EUR", value: { "@type": "QuantitativeValue", value: v, unitText: u } };
+}
+// ofertas
+for (const o of ofertas) {
+  const f = fecha(o);
+  const rel = (regiones[o.region] || []).filter((x) => x.id !== o.id && x.puesto === o.puesto).concat((regiones[o.region] || []).filter((x) => x.id !== o.id && x.puesto !== o.puesto)).slice(0, 6);
+  const desc = String(o.descripcion || "").trim();
+  const fila = (t, v) => (v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : "");
+  const aloj = o.alojamiento ? "Incluido" + (limpio(o.alojamiento_nota) ? ` (${esc(o.alojamiento_nota)})` : "") : "No incluido";
+  const hasta = sumaDias(f, DIAS_VIGENCIA);
+  const jp = { "@context": "https://schema.org", "@type": "JobPosting", title: o.titulo, description: `<p>${esc(desc || `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad} busca ${o.titulo.toLowerCase()}.`)}</p>`, datePosted: f, validThrough: hasta, employmentType: ["TEMPORARY"], hiringOrganization: { "@type": "Organization", name: "confidential" }, jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: o.localidad, addressCountry: "FR" } }, directApply: false };
+  const bs = baseSalary(o.salario); if (bs) jp.baseSalary = bs;
+  const body = `<main class="of-wrap of-det"><div class="of-crumb"><a href="/">Inicio</a> / <a href="/ofertas/">Ofertas</a> / ${regiones[o.region]?.length >= MIN_PAGINA && o.region !== "Otras" ? `<a href="/ofertas/region/${slug(o.region)}/">${esc(o.region)}</a> / ` : ""}${esc(o.titulo)}</div>
+<div class="det-grid"><div><h1>${esc(o.titulo)} en ${esc(o.localidad)}</h1><p class="of-lead">${esc(o.tipo_establecimiento || "Establecimiento")} · ${lugar(o)}</p>
+<dl class="facts">${fila("Alojamiento", aloj)}${fila("Contrato", limpio(o.contrato) && esc(o.contrato))}${fila("Salario", limpio(o.salario) && esc(o.salario))}${fila("Horario", limpio(o.horario) && esc(o.horario))}${fila("Temporada", limpio(o.temporada) && esc(o.temporada))}${fila("Publicada", f.split("-").reverse().join("/"))}</dl>
+<h2>Sobre la oferta</h2><p class="det-desc">${esc(desc || `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad} busca ${o.titulo.toLowerCase()}. Los detalles se muestran al postular.`)}</p>
+<h2>¿Cuánto vas a cobrar realmente?</h2><p class="det-desc">El piso legal es el SMIC: €12,31 la hora bruto, unos €1.477 netos al mes por 35 horas. En hospitalidad lo normal son 39 a 43 horas con horas extra pagadas${o.alojamiento ? ", y con alojamiento incluido buena parte del sueldo neto puede ir a ahorro" : ""}.</p></div>
+<aside class="det-side"><div class="side-t">Para postular, creá tu cuenta gratis.</div><p>Subís tu CV una vez, ves el contacto de la oferta y postulás con una carta en francés generada a tu medida.</p><a class="btn-cta" href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">Crear cuenta y postular</a><div class="side-s"><a href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">¿Ya tenés cuenta? Iniciá sesión</a></div><div class="side-n">Necesitás poder trabajar en Francia: pasaporte UE, titre de séjour o VVT.</div></aside></div>
+${rel.length ? `<section class="rel"><h2>Más ofertas${o.region && o.region !== "Otras" ? " en " + esc(o.region) : ""}</h2><div class="of-list">${rel.map(card).join("")}</div></section>` : ""}</main>`;
+  w(`ofertas/${o.slug}/index.html`, pagina({
+    title: `${o.titulo} en ${o.localidad}${o.alojamiento ? " con alojamiento" : ""} · Trabajo de temporada · Saison`.slice(0, 120),
+    desc: `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad}${o.region && o.region !== "Otras" ? " (" + o.region + ")" : ""} busca ${o.titulo.toLowerCase()}. ${o.alojamiento ? "Alojamiento incluido. " : ""}${limpio(o.contrato) ? o.contrato + ". " : ""}Postulá gratis en Saison.`.slice(0, 300),
+    path: o.url, body, noindex: desc.length < 80,
+    ld: [jp, crumbLd([["Inicio", "/"], ["Ofertas", "/ofertas/"], [`${o.titulo} en ${o.localidad}`, o.url]])],
+  }));
+}
+
+// sitemap
+const urls = [["/ofertas/", ofertas[0] && fecha(ofertas[0])], ["/ofertas/con-alojamiento/", fecha(ofertas[0])], ...regPag.map((r) => [`/ofertas/region/${r.slug}/`, fecha(r.lista[0])]), ...puePag.map((p) => [`/ofertas/puesto/${p.slug}/`, fecha(p.lista[0])]), ...ofertas.filter((o) => String(o.descripcion || "").trim().length >= 80).map((o) => [o.url, fecha(o)])];
+w("sitemap-ofertas.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
+console.log(`Ofertas: ${ofertas.length} paginas de oferta, ${regPag.length} regiones, ${puePag.length} puestos, ${urls.length} URLs en sitemap`);
