@@ -88,6 +88,22 @@ for (const p of puePag) {
   listado({ path: `/ofertas/puesto/${p.slug}/`, h1: `Trabajo de ${p.nombre.toLowerCase()} en Francia`, lead: `${p.lista.length} ofertas de temporada para ${esc(p.nombre.toLowerCase())} en Francia, ${nAloj} con alojamiento incluido.`, lista: p.lista, act: "p-" + p.slug, crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], [p.nombre, ""]], title: `Trabajo de ${p.nombre.toLowerCase()} en Francia · Ofertas de temporada · Saison`, desc: `${p.lista.length} ofertas de trabajo de ${p.nombre.toLowerCase()} en Francia, de temporada, ${nAloj} con alojamiento incluido. Postulá gratis en Saison.`, texto: TEXTO_BASE });
 }
 
+
+// Simulacion del minimo legal (SMIC 12,31 EUR/h) con majoraciones HCR: +10% 36-39h, +20% 40-43h, +50% desde la 44h (avenant n.2 de 2007).
+// Neto aprox. = 79% del bruto. Solo referencia: no es el salario de la oferta.
+const SMIC = 12.31, NETO = 0.79;
+function simulacion() {
+  const filas = [35, 39, 43, 48].map((h) => {
+    const t = (a, b) => Math.max(0, Math.min(h, b) - a);
+    const sem = SMIC * (Math.min(h, 35) + t(35, 39) * 1.1 + t(39, 43) * 1.2 + t(43, 99) * 1.5);
+    const mes = sem * 52 / 12;
+    const f = (n) => "€" + Math.round(n).toLocaleString("es-AR");
+    return `<tr><td>${h} horas</td><td>${f(mes)}</td><td>${f(mes * NETO)}</td></tr>`;
+  }).join("");
+  return `<table class="sim"><thead><tr><th>Horas por semana</th><th>Bruto/mes</th><th>Neto aprox./mes</th></tr></thead><tbody>${filas}</tbody></table>`;
+}
+const SIM = simulacion();
+
 // salario -> JSON-LD
 function baseSalary(s) {
   const t = String(s || ""); const m = t.match(/€\s*([\d.]+(?:,\d+)?)/); if (!m) return null;
@@ -109,7 +125,10 @@ for (const o of ofertas) {
 <div class="det-grid"><div><h1>${esc(o.titulo)} en ${esc(o.localidad)}</h1><p class="of-lead">${esc(o.tipo_establecimiento || "Establecimiento")} · ${lugar(o)}</p>
 <dl class="facts">${fila("Alojamiento", aloj)}${fila("Contrato", limpio(o.contrato) && esc(o.contrato))}${fila("Salario", limpio(o.salario) && esc(o.salario))}${fila("Horario", limpio(o.horario) && esc(o.horario))}${fila("Temporada", limpio(o.temporada) && esc(o.temporada))}${fila("Publicada", f.split("-").reverse().join("/"))}</dl>
 <h2>Sobre la oferta</h2><p class="det-desc">${esc(desc || `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad} busca ${o.titulo.toLowerCase()}. Los detalles se muestran al postular.`)}</p>
-<h2>¿Cuánto vas a cobrar realmente?</h2><p class="det-desc">El piso legal es el SMIC: €12,31 la hora bruto, unos €1.477 netos al mes por 35 horas. En hospitalidad lo normal son 39 a 43 horas con horas extra pagadas${o.alojamiento ? ", y con alojamiento incluido buena parte del sueldo neto puede ir a ahorro" : ""}.</p></div>
+${limpio(o.salario)
+    ? `<h2>Salario de esta oferta</h2><p class="det-desc">${esc(o.salario)}. Dato informado por el empleador.</p>`
+    : `<h2>Salario: no informado en la oferta</h2><p class="det-desc">El empleador no publicó el salario. Estas cifras son una estimación del mínimo que fija la ley, no el sueldo de esta oferta. Confirmalo con el empleador antes de aceptar.</p>`}
+<h2>Qué cobrarías como mínimo según las horas</h2><p class="det-desc">Con el SMIC de €12,31 la hora y las horas extra del convenio de hotelería y restauración (+10 % de la hora 36 a la 39, +20 % de la 40 a la 43, +50 % desde la 44).</p>${SIM}<p class="sim-n">Estimación orientativa: neto aproximado antes del impuesto a la renta, sin descontar comida ni alojamiento si la oferta los cobra. Un empleador puede pagar más que el mínimo.</p></div>
 <aside class="det-side"><div class="side-t">Para postular, creá tu cuenta gratis.</div><p>Subís tu CV una vez, ves el contacto de la oferta y postulás con una carta en francés generada a tu medida.</p><a class="btn-cta" href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">Crear cuenta y postular</a><div class="side-s"><a href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">¿Ya tenés cuenta? Iniciá sesión</a></div><div class="side-n">Necesitás poder trabajar en Francia: pasaporte UE, titre de séjour o VVT.</div></aside></div>
 ${rel.length ? `<section class="rel"><h2>Más ofertas${o.region && o.region !== "Otras" ? " en " + esc(o.region) : ""}</h2><div class="of-list">${rel.map(card).join("")}</div></section>` : ""}</main>`;
   w(`ofertas/${o.slug}/index.html`, pagina({
