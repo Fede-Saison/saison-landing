@@ -1,0 +1,14 @@
+# Saison
+
+> Saison es una plataforma en español para encontrar trabajo de temporada en Francia (hotelería y restauración), y un servicio para empleadores franceses que recibe, lee y ordena candidaturas. Saison no es una agencia de trabajo temporal: el contrato se firma directamente entre empleador y candidato.
+
+## Para empleadores (francés)
+- [Recrutement saisonnier HCR](https://www.saisonfr.com/employeurs): publicar una oferta es gratis; Tri (39 € por oferta) lee, puntúa y ordena candidaturas; Sélection (149 € por oferta) añade llamada, papeles verificados en cámara y shortlist de 3.
+
+## Para candidatos (español)
+- [Ofertas de temporada en Francia](https://www.saisonfr.com/ofertas/): ofertas con alojamiento, región y nivel de francés.
+- [Blog](https://www.saisonfr.com/blog): guías sobre contratos, sueldos, ahorro y papeles.
+- [Profesores de francés](https://www.saisonfr.com/profesores/)
+
+## Contacto
+contact@saisonfr.com
