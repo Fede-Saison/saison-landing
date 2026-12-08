@@ -5,7 +5,7 @@ const APP = "https://app.saisonfr.com";
 const planes = [
   { n: "Gratis", p: "€0", s: "sin límite de tiempo", d: "Probá la app sin pagar nada.", l: ["Ver y filtrar todas las ofertas", "Calculadora de sueldo y guía de puestos", "Francés de supervivencia", "Una carta de presentación por día", "Subir tu CV para empleadores"], b: "Empezar gratis", h: `${APP}/?utm_source=planes` },
   { n: "Pase Saisonnier", p: "€8", s: "pago único · 90 días de acceso", d: "Para quien busca por su cuenta.", l: ["Todo lo del plan Gratis", "Cartas ilimitadas", "Seguimiento de todas tus ofertas", "4 plantillas de CV editables + guía descargable", "Checklist de contrato, partida y llegada", "Alertas por email y comunidad de saisonniers"], b: "Empezar ahora", h: `${APP}/?utm_source=planes` },
-  { n: "Ayuda a medida", p: "€20", s: "pago único · precio por servicio", d: "Elegí el impulso que tu candidatura necesita hoy.", l: ["Opción A: optimización de tu CV al formato francés", "Opción B: asesoría 1 a 1, 40 min por videollamada", "Incluye el Pase Saisonnier de regalo. Si ya lo tenés, cada servicio cuesta €12"], b: "Elegir servicio", h: `${APP}/?utm_source=planes` },
+  { n: "Ayuda a medida", p: "€20", s: "pago único · precio por servicio", d: "Elegí el impulso que tu candidatura necesita hoy.", l: ["Opción A: optimización de tu CV al formato francés", "Opción B: asesoría 1 a 1, 45 min por videollamada", "Incluye el Pase Saisonnier de regalo. Si ya lo tenés, cada servicio cuesta €12"], b: "Elegir servicio", h: `${APP}/?utm_source=planes` },
   { n: "Programa Saisonniers", p: "€100", s: "pago único · verano 2027", d: "Para ir sobre seguro y sentirte acompañado.", l: ["Todo lo del Pase Saisonnier (90 días)", "Asesoría inicial con Federico", "Optimización completa de tu CV en francés", "Hoja de ruta personalizada", "Revisión de tu contrato", "Soporte por WhatsApp y email hasta que firmes (máx. 45 días)"], b: "Más información", h: "/programa-saisonniers.html", hot: true },
 ];
 const T = [
@@ -14,7 +14,7 @@ const T = [
   ["Seguimiento de ofertas y checklists", "No", "Sí", "Sí *", "Sí"],
   ["Comunidad de saisonniers", "No", "Sí", "Sí *", "Sí"],
   ["Optimización de tu CV en francés", "No", "No", "Opción A", "Sí"],
-  ["Asesoría con Federico (videollamada)", "No", "No", "Opción B, 40 min", "Inicial + soporte"],
+  ["Asesoría con Federico (videollamada)", "No", "No", "Opción B, 45 min", "Inicial + soporte"],
   ["Hoja de ruta personalizada", "No", "No", "No", "Sí"],
   ["Revisión de contrato", "No", "No", "No", "Sí"],
   ["Soporte por WhatsApp y email hasta firmar", "No", "No", "No", "Sí"],
