@@ -8,6 +8,11 @@
       "permanent": false
     },
     {
+      "source": "/blog/cuanto-se-ahorra-trabajando-una-",
+      "destination": "/blog/cuanto-se-ahorra-trabajando-una-temporada-en-francia",
+      "permanent": true
+    },
+    {
       "source": "/LUCASSAISON",
       "destination": "/?utm_source=lucas&utm_medium=reel&utm_campaign=francia",
       "permanent": false
