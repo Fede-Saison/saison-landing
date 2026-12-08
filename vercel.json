@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/build-profesores.mjs",
+  "buildCommand": "node scripts/build-profesores.mjs && node scripts/build-ofertas.mjs",
   "outputDirectory": ".",
   "redirects": [
     {

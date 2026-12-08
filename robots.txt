@@ -3,3 +3,4 @@ Allow: /
 
 Sitemap: https://www.saisonfr.com/sitemap.xml
 Sitemap: https://www.saisonfr.com/sitemap-profesores.xml
+Sitemap: https://www.saisonfr.com/sitemap-ofertas.xml
