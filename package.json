@@ -1,0 +1,11 @@
+{
+  "name": "saison-landing",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.1.0",
+    "@fontsource/hanken-grotesk": "^5.1.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.12.0"
+  }
+}

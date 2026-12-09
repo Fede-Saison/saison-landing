@@ -3,6 +3,7 @@
 // Sin SUPABASE_URL / SUPABASE_ANON_KEY no genera nada (el sitio sigue funcionando).
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { esc, SITE } from "../profesores/render.mjs";
+import { ogOferta } from "./og-oferta.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const APP = "https://app.saisonfr.com";
@@ -38,13 +39,13 @@ const conAloj = ofertas.filter((o) => o.alojamiento);
 const NAV = `<nav><a href="/" class="logo"><div class="logo-grid"><span></span><span></span><span></span><span></span></div><span class="logo-name">Saison</span></a><div style="display:flex;align-items:center;gap:20px"><a href="/ofertas/" class="nav-back">Ofertas</a><a href="/planes/" class="nav-back">Planes</a><a href="/programa-saisonniers.html" class="nav-back">Programa</a><a href="/nosotros/" class="nav-back">Nosotros</a><a href="/faq/" class="nav-back">FAQ</a><a href="/blog" class="nav-back">Blog</a><a href="/employeurs" class="nav-back">Employeurs</a><a href="${APP}/?utm_source=ofertas" class="nav-cta">Entrar gratis</a></div></nav>`;
 const FOOT = `<footer><div class="ft-top"><div><a href="/" class="logo"><div class="logo-grid"><span></span><span></span><span></span><span></span></div><span class="logo-name" style="color:var(--bone)">Saison</span></a><p class="ft-tagline">Ofertas de temporada en Francia, en español, con alojamiento incluido.</p></div><div class="ft-cols"><div class="ft-col"><h4>Ofertas</h4><a href="/ofertas/">Todas las ofertas</a><a href="/ofertas/con-alojamiento/">Con alojamiento</a>${regPag.slice(0, 4).map((r) => `<a href="/ofertas/region/${r.slug}/">${esc(r.nombre)}</a>`).join("")}</div><div class="ft-col"><h4>Saison</h4><a href="/">Inicio</a><a href="/blog">Blog</a><a href="/programa-saisonniers.html">Programa Saisonniers</a></div><div class="ft-col"><h4>Legal</h4><a href="/terminos.html">Términos</a><a href="/privacidad.html">Privacidad</a></div></div></div><div class="ft-bottom"><span>© 2026 Saison.</span><span>SMIC 2026 · €12,31/h</span></div></footer>`;
 
-function pagina({ title, desc, path, body, ld = [], noindex = false }) {
+function pagina({ title, desc, path, body, ld = [], noindex = false, image = `${SITE}/og/saison-logo.png` }) {
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta name="robots" content="${noindex ? "noindex,follow" : "index,follow,max-image-preview:large"}">
 <link rel="canonical" href="${SITE}${path}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Saison"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Saison"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">
 <link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="${FONTS}" rel="stylesheet"><link rel="stylesheet" href="/profesores/style.css"><link rel="stylesheet" href="/ofertas/style.css">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
@@ -131,7 +132,11 @@ ${limpio(o.salario)
 <h2>Qué cobrarías como mínimo según las horas</h2><p class="det-desc">Con el SMIC de €12,31 la hora y las horas extra del convenio de hotelería y restauración (+10 % de la hora 36 a la 39, +20 % de la 40 a la 43, +50 % desde la 44).</p>${SIM}<p class="sim-n">Estimación orientativa: neto aproximado antes del impuesto a la renta, sin descontar comida ni alojamiento si la oferta los cobra. Un empleador puede pagar más que el mínimo.</p></div>
 <aside class="det-side"><div class="side-t">Para postular, creá tu cuenta gratis.</div><p>Subís tu CV una vez, ves el contacto de la oferta y postulás con una carta en francés generada a tu medida.</p><a class="btn-cta" href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">Crear cuenta y postular</a><div class="side-s"><a href="${APP}/?oferta=${esc(o.id)}&utm_source=ofertas">¿Ya tenés cuenta? Iniciá sesión</a></div><div class="side-n">Necesitás poder trabajar en Francia: pasaporte UE, titre de séjour o VVT.</div></aside></div>
 ${rel.length ? `<section class="rel"><h2>Más ofertas${o.region && o.region !== "Otras" ? " en " + esc(o.region) : ""}</h2><div class="of-list">${rel.map(card).join("")}</div></section>` : ""}</main>`;
+  const ogId = String(o.id).slice(0, 8);
+  mkdirSync("og/ofertas", { recursive: true });
+  try { writeFileSync(`og/ofertas/${ogId}.png`, await ogOferta(o)); o.ogOk = true; } catch (e) { console.error("OG fallo", o.id, e.message); }
   w(`ofertas/${o.slug}/index.html`, pagina({
+    image: o.ogOk ? `${SITE}/og/ofertas/${ogId}.png` : undefined,
     title: `${o.titulo} en ${o.localidad}${o.alojamiento ? " con alojamiento" : ""} · Trabajo de temporada · Saison`.slice(0, 120),
     desc: `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad}${o.region && o.region !== "Otras" ? " (" + o.region + ")" : ""} busca ${o.titulo.toLowerCase()}. ${o.alojamiento ? "Alojamiento incluido. " : ""}${limpio(o.contrato) ? o.contrato + ". " : ""}Postulá gratis en Saison.`.slice(0, 300),
     path: o.url, body, noindex: desc.length < 80,
