@@ -1,6 +1,7 @@
 // Genera las paginas del directorio. Con SUPABASE_URL y SUPABASE_ANON_KEY pre-renderiza cada ficha (SEO).
 // Sin variables, escribe solo los "shells" (la pagina se hidrata en el navegador).
 import { mkdirSync, writeFileSync } from "node:fs";
+import { ogCard } from "./og-card.mjs";
 import { cardHTML, fichaHTML, jsonLdFicha, esc, SITE, precio } from "../profesores/render.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
@@ -54,6 +55,11 @@ w("profesores/index.html", pagina({
 w("profesores/ficha.html", pagina({ title: "Profesor de francés · Saison", desc: "Ficha de profesor de francés en Saison.", path: "/profesores/", body: `<div id="ficha-host"></div>`, noindex: true }));
 w("profesores/gracias/index.html", pagina({ title: "Tu reserva · Saison", desc: "Tu reserva de primera clase.", path: "/profesores/gracias/", body: `<div class="ficha"><div id="gracias-host"></div></div>`, noindex: true }));
 
+mkdirSync("og/profesores", { recursive: true });
+const corto = (n) => { const t = String(n).trim(); const x = (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t).split(/\s+/); return x.length > 2 ? `${x[0]} ${x[x.length - 2]}` : x.join(" "); };
+for (const p of profes) {
+  try { writeFileSync(`og/profesores/${p.slug}.png`, await ogCard({ kicker: "Clases de francés online", titulo: corto(p.nombre), linea: (p.especialidades || [])[0] || "", chip: `${precio(p.precio_hora)} por hora`, pie: "Mirá su ficha y reservá tu primera clase." })); } catch (e) { console.error("OG profesor fallo", p.slug, e.message); }
+}
 for (const p of profes) {
   w(`profesores/${p.slug}/index.html`, pagina({
     title: `Clases de francés con ${p.nombre} · ${precio(p.precio_hora)}/hora · Saison`,

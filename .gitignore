@@ -14,3 +14,4 @@ ofertas/index.html
 # imagenes para compartir ofertas: las genera el build
 og/ofertas/
 node_modules/
+og/profesores/
