@@ -1,0 +1,16 @@
+/* Menu unico del sitio. Lo inserta scripts/apply-nav.mjs dentro del <nav> de cada pagina. */
+nav .sn-links{display:flex;align-items:center;gap:6px}
+nav .sn-links a.sn-l{font:500 14px/1 'Hanken Grotesk',sans-serif;color:#3A4558;padding:10px 11px;border-radius:8px;text-decoration:none;transition:.15s}
+nav .sn-links a.sn-l:hover{color:#0A3AF2;background:rgba(10,58,242,.06)}
+nav .sn-links a.sn-l[aria-current="page"]{color:#0B1426;font-weight:700}
+nav a.sn-cta{font:700 14px/1 'Hanken Grotesk',sans-serif;color:#fff;background:#0A3AF2;padding:11px 18px;border-radius:100px;text-decoration:none;white-space:nowrap;margin-left:8px}
+nav a.sn-cta:hover{background:#0B1426}
+nav .sn-mm{display:none}
+nav .sn-mm summary{list-style:none;cursor:pointer;font:600 14px/1 'Hanken Grotesk',sans-serif;color:#0B1426;padding:12px 6px;display:flex;align-items:center;gap:8px}
+nav .sn-mm summary::-webkit-details-marker{display:none}
+nav .sn-mm summary::after{content:"";width:16px;height:10px;border-top:2px solid #0B1426;border-bottom:2px solid #0B1426;background:linear-gradient(#0B1426,#0B1426) center/100% 2px no-repeat}
+nav .sn-panel{position:absolute;left:0;right:0;top:100%;background:#FBFAF5;border-bottom:1px solid rgba(11,20,38,.12);padding:6px 20px 18px;display:flex;flex-direction:column;box-shadow:0 18px 30px -20px rgba(11,20,38,.35)}
+nav .sn-panel a.sn-l{font:500 17px/1 'Hanken Grotesk',sans-serif;color:#0B1426;padding:16px 4px;border-bottom:1px solid rgba(11,20,38,.08);text-decoration:none}
+nav .sn-panel a.sn-l[aria-current="page"]{color:#0A3AF2;font-weight:700}
+nav .sn-panel a.sn-cta{margin:16px 0 0;text-align:center;padding:15px 18px;font-size:16px}
+@media(max-width:960px){nav .sn-links{display:none}nav .sn-mm{display:block}}
