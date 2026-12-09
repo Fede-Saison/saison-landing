@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const APP = "https://app.saisonfr.com";
-const LINKS = [["/ofertas/", "Ofertas"], ["/planes/", "Planes"], ["/programa-saisonniers.html", "Programa"], ["/nosotros/", "Nosotros"], ["/faq/", "FAQ"], ["/blog", "Blog"], ["/employeurs", "Employeurs"]];
+const LINKS = [["/ofertas/", "Ofertas"], ["/planes/", "Planes"], ["/programa-saisonniers.html", "Programa"], ["/profesores/", "Clases de francés"], ["/nosotros/", "Nosotros"], ["/faq/", "FAQ"], ["/blog", "Blog"], ["/employeurs", "Employeurs"]];
 const SKIP_DIR = new Set(["node_modules", ".git", "scripts", "revisar", "vivier", "og", "img"]);
 const SKIP_FILE = new Set(["index.html:", "employeurs.html", "ropa.html"]); // "index.html:" = solo la raiz
 

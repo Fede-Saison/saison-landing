@@ -13,4 +13,4 @@ nav .sn-panel{position:absolute;left:0;right:0;top:100%;background:#FBFAF5;borde
 nav .sn-panel a.sn-l{font:500 17px/1 'Hanken Grotesk',sans-serif;color:#0B1426;padding:16px 4px;border-bottom:1px solid rgba(11,20,38,.08);text-decoration:none}
 nav .sn-panel a.sn-l[aria-current="page"]{color:#0A3AF2;font-weight:700}
 nav .sn-panel a.sn-cta{margin:16px 0 0;text-align:center;padding:15px 18px;font-size:16px}
-@media(max-width:960px){nav .sn-links{display:none}nav .sn-mm{display:block}}
+@media(max-width:1080px){nav .sn-links{display:none}nav .sn-mm{display:block}}
