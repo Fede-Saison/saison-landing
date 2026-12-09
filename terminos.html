@@ -51,6 +51,7 @@ nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; a
 .legal-body strong { color: var(--night); font-weight: 700; }
 .legal-body a { color: var(--cobalt); font-weight: 600; }
 
+.legal-table{overflow-x:auto;margin:0 0 16px}.legal-table table{border-collapse:collapse;width:100%;font-size:13px}.legal-table th,.legal-table td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.5;color:rgba(11,20,38,0.78)}.legal-table th{background:var(--bone);color:var(--night)}
 footer { background: var(--night); color: var(--bone); margin-top: 0; }
 .ft-top { max-width: 1120px; margin: 0 auto; padding: 64px 56px 40px; display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
 .ft-tagline { font-size: 13.5px; color: rgba(245,243,236,0.55); max-width: 280px; margin-top: 12px; line-height: 1.5; }
@@ -78,100 +79,51 @@ footer { background: var(--night); color: var(--bone); margin-top: 0; }
   <div class="legal-head">
     <div class="legal-eyebrow">Legal</div>
     <h1 class="legal-h1">Términos y Condiciones de Uso</h1>
-    <p class="legal-meta">Última actualización: 7 de diciembre de 2026.</p>
+    <p class="legal-meta">Última actualización: 9 de diciembre de 2026</p>
   </div>
 
   <div class="legal-body">
-    <h2>1. Identificación del prestador</h2>
-    <p>Saison es el nombre comercial con el que opera <strong>Federico Nicolas Alberti, entrepreneur individuel (EI)</strong>, inscrito en el registro mercantil de Francia con el número 999 382 534 R.C.S. Marseille. Domicilio profesional: 93 Rue Paradis, 13006 Marseille, Francia. Teléfono (WhatsApp Business): <a href="https://wa.me/5492215030021">+54 9 221 503-0021</a>.</p>
-    <p>Director de la publicación: Federico Alberti.</p>
-    <p>Alojamiento del sitio y de la aplicación: Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, Estados Unidos.</p>
-    <p>Contacto: <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a></p>
-    <p>Actividad: intermediación de información entre candidatos hispanohablantes y ofertas de empleo de temporada en el sector HCR (hostelería, cafés, restaurantes) en Francia.</p>
-
-    <h2>2. Objeto</h2>
-    <p>Estos Términos regulan el acceso y uso de la aplicación y sitio web Saison (app.saisonfr.com y saisonfr.com), en adelante "la Plataforma", por parte de personas candidatas a puestos de trabajo de temporada en Francia (en adelante, "el Usuario" o "los Usuarios").</p>
-    <p>La Plataforma ofrece:</p>
-    <ul>
-      <li>Acceso gratuito a un listado de ofertas de empleo de temporada en el sector HCR en Francia y a hasta 3 contactos de empleador por día.</li>
-      <li>Herramientas gratuitas: calculadora de sueldo neto, guía de puestos, calendario de postulación, frases de francés de supervivencia y carta de presentación en francés generada a partir de plantillas.</li>
-      <li>Funcionalidades adicionales mediante un acceso de pago ("Premium"): contactos con empleadores sin límite diario, envío de solicitudes de conexión a otros saisonniers, ofertas guardadas, listas de control de llegada, contrato y cierre de temporada, y guía y modelos de CV descargables.</li>
-    </ul>
-
-    <h2>3. Naturaleza del servicio — lo que Saison NO es</h2>
-    <p>Saison es una plataforma de información y puesta en contacto. <strong>No es una agencia de colocación de empleo, no garantiza la obtención de un puesto de trabajo, y no es parte del contrato laboral</strong> que eventualmente se celebre entre el Usuario y un empleador. Saison no participa en la negociación de condiciones laborales, salariales ni contractuales, salvo cuando expresamente se indique lo contrario en un servicio específico contratado (ej. asesoría personalizada).</p>
-    <p>La información sobre requisitos migratorios, niveles de francés, condiciones del SMIC y normativa laboral que ofrece la Plataforma tiene carácter orientativo y no reemplaza el asesoramiento legal o migratorio profesional.</p>
-
-    <h2>4. Registro y cuenta de usuario</h2>
-    <p>Para acceder a las ofertas y herramientas, el Usuario debe crear una cuenta proporcionando datos veraces y actualizados (nombre, email, y los datos de perfil que la Plataforma solicite). El Usuario es responsable de la confidencialidad de sus credenciales de acceso y de toda actividad realizada desde su cuenta.</p>
-    <p>El acceso está reservado a personas mayores de 18 años.</p>
-
-    <h2>5. Plan gratuito y plan Premium</h2>
-    <p><strong>Plan gratuito:</strong> acceso a las ofertas, a las herramientas gratuitas y a hasta 3 contactos de empleador por día, sin cargo.</p>
-    <p><strong>Plan Premium:</strong> acceso de pago único por 90 días que desbloquea las funcionalidades adicionales descritas en la Sección 2. Los precios vigentes se muestran en la Plataforma; un cambio de precio no afecta a accesos ya contratados.</p>
-    <p>El pago se procesa a través de Stripe. Saison no almacena datos de tarjetas de pago; estos son gestionados directamente por el proveedor de pagos conforme a los estándares de seguridad PCI-DSS.</p>
-
-    <h2>6. Duración, renovación y reembolsos</h2>
-    <p>El acceso Premium se paga una sola vez, dura 90 días y no se renueva automáticamente.</p>
-    <p>Las suscripciones contratadas anteriormente con renovación automática se siguen renovando hasta que el Usuario las cancele desde su cuenta o escribiendo a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. La cancelación surte efecto al finalizar el período ya abonado.</p>
-    <p>No se realizan reembolsos proporcionales por el tiempo no utilizado, salvo lo dispuesto en la Sección 9 o cuando la ley lo exija.</p>
-
-    <h2>7. Obligaciones del Usuario</h2>
-    <p>El Usuario se compromete a:</p>
-    <ul>
-      <li>Proporcionar información veraz sobre su identidad, documentación migratoria y nivel de idioma. Declarar un nivel de francés superior al real puede perjudicar su proceso ante los empleadores y compromete su propia responsabilidad.</li>
-      <li>No utilizar la Plataforma para fines distintos a la búsqueda de empleo de temporada.</li>
-      <li>No eludir los límites del plan gratuito, por ejemplo creando varias cuentas.</li>
-      <li>No compartir su cuenta con terceros.</li>
-    </ul>
-
-    <h2>8. Propiedad intelectual</h2>
-    <p>Los contenidos de la Plataforma (textos, diseño, marca Saison, herramientas, guías, plantillas) son propiedad de Federico Alberti o se utilizan bajo licencia, y no pueden reproducirse, distribuirse ni explotarse comercialmente sin autorización previa.</p>
-
-    <h2>9. Derecho de desistimiento</h2>
-    <p>Bajo el derecho francés del consumidor (artículo L221-18 y siguientes del Code de la consommation), el Usuario que contrata el acceso Premium a distancia dispone en principio de un plazo de 14 días para desistir sin necesidad de justificar su decisión, salvo que haya comenzado a utilizar el servicio con su consentimiento expreso, en cuyo caso ese derecho puede verse limitado.</p>
-
-    <h2 id="programa">9 bis. Programa Saisonniers</h2>
-    <p><strong>Qué es:</strong> acompañamiento pago (€100, pago único) que incluye llamada inicial, CV en francés, hoja de ruta personalizada, revisión de contrato, Saison Premium por 90 días y soporte por WhatsApp y email sin límite de consultas.</p>
-    <p><strong>Inicio y duración:</strong> la fecha de inicio se pacta con el Usuario y se le confirma por escrito antes del pago. El CV se entrega en un máximo de 3 días hábiles desde el inicio y la recepción de los datos del Usuario. El acompañamiento dura hasta la firma del contrato o 45 días desde el inicio.</p>
-    <p><strong>Soporte:</strong> lo brindan personas. La respuesta depende de la disponibilidad, normalmente en menos de 48 horas hábiles.</p>
-    <p><strong>Sin garantía de empleo:</strong> Saison no garantiza la contratación; la decisión es siempre del empleador.</p>
-    <p><strong>Desistimiento:</strong> el Usuario puede desistir dentro de los 14 días desde la contratación, sin dar motivos, escribiendo a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. Puede usar el formulario modelo que figura abajo, aunque no es obligatorio. Si el Usuario pidió expresamente por escrito que el trabajo empiece antes de que termine ese plazo y luego desiste, debe pagar un importe proporcional al servicio ya prestado hasta que comunica su decisión, calculado sobre el precio total de €100. Si desiste antes de la entrega del CV, se le devuelven los €100. Si desiste después de la entrega del CV, el importe proporcional por el trabajo realizado es de €60: se le devuelven €40 y se desactiva el acceso Premium. Si el Usuario no pidió expresamente el inicio anticipado, no debe ninguna suma.</p>
-    <p><strong>Formulario modelo de desistimiento</strong> (rellenar y enviar solo si desea desistir)</p>
-    <p>A la atención de Federico Alberti (Saison), contact@saisonfr.com:<br>
-    Por la presente le notifico mi desistimiento del contrato de prestación de servicios «Programa Saisonniers».<br>
-    Contratado el: ______<br>
-    Nombre del consumidor: ______<br>
-    Dirección del consumidor: ______<br>
-    Firma del consumidor (solo si se envía en papel): ______<br>
-    Fecha: ______</p>
-
-    <h2 id="directorio">9 ter. Directorio de profesores de francés</h2>
-    <p><strong>Qué es:</strong> Saison publica fichas de profesores de francés independientes y pone en contacto a los alumnos con ellos. Los profesores no son empleados ni representantes de Saison, fijan su propio precio y son responsables de sus clases y de sus obligaciones fiscales. Saison no garantiza resultados (nivel, examen u obtención de empleo).</p>
-    <p><strong>Primera clase y pago:</strong> el alumno paga a Saison, con tarjeta a través de Stripe, el precio por hora que figura en la ficha por su primera clase con ese profesor. La clase la da el profesor; el pago de esa primera clase lo cobra y retiene Saison como contraprestación por la presentación y la gestión de la reserva, algo que el profesor acepta al sumarse. Cuando se confirma el pago, Saison entrega al alumno el contacto del profesor para coordinar día y hora. Las clases siguientes se acuerdan y se pagan directamente entre alumno y profesor, sin intervención de Saison.</p>
-    <p><strong>Cómo ordenamos los profesores:</strong> el listado muestra primero a los profesores con mejor valoración promedio de sus alumnos (el promedio se muestra desde 3 valoraciones). Después aparecen los profesores que todavía no tienen 3 valoraciones, en el orden que define Saison. Ningún profesor paga por aparecer ni por mejorar su posición, y Saison percibe el pago de la primera clase de todos los profesores por igual.</p>
-    <p><strong>Valoraciones:</strong> solo puede valorar un alumno que pagó su primera clase con ese profesor, mediante el enlace único que recibe, y una sola vez por reserva. La valoración se habilita 24 horas después del pago. Por ahora se publica únicamente el promedio y la cantidad de valoraciones; el comentario opcional no se publica. Nadie recibe un beneficio por valorar. Saison no modifica las valoraciones y solo puede descartar las que sean ilegales, ofensivas o claramente falsas.</p>
-    <p><strong>Contacto inmediato y desistimiento:</strong> al pagar, el alumno pide expresamente recibir el contacto del profesor de inmediato y entiende que, una vez entregado, el servicio de presentación queda prestado y no corresponde el desistimiento de 14 días de la Sección 9. Saison guarda la fecha y hora de esa aceptación. <strong>Si el profesor no responde:</strong> si dentro de los 7 días hábiles posteriores al pago el profesor no responde o no da la primera clase, el alumno puede escribir a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a> y Saison lo pone en contacto con otro profesor de igual o menor tarifa, sin costo adicional. Si no hay otro profesor disponible en esa tarifa, o si el alumno prefiere no continuar, Saison le devuelve el pago.</p>
-    <p><strong>Datos:</strong> el profesor recibe el nombre y el email del alumno solo después de que el pago se confirma. El contacto del profesor se muestra únicamente al alumno que pagó. Más detalles en la Política de Privacidad.</p>
-    <p><strong>Bajas:</strong> Saison puede dar de baja la ficha de un profesor que incumpla estas condiciones, no responda a los alumnos o reciba reclamos reiterados.</p>
-
-    <h2>10. Limitación de responsabilidad</h2>
-    <p>Saison no garantiza la veracidad, actualización o disponibilidad continua de las ofertas publicadas por terceros empleadores, ni es responsable de las condiciones laborales finalmente ofrecidas por dichos empleadores. Saison no es responsable por decisiones tomadas por el Usuario en base a la información orientativa proporcionada en la Plataforma.</p>
-
-    <h2>11. Protección de datos</h2>
-    <p>El tratamiento de datos personales del Usuario se rige por la <a href="/privacidad.html">Política de Privacidad</a> de Saison, que forma parte integrante de estos Términos.</p>
-
-    <h2>12. Suspensión y baja de cuenta</h2>
-    <p>Saison puede suspender o eliminar una cuenta ante incumplimiento grave de estos Términos, incluyendo la provisión de información falsa sobre documentación migratoria. El Usuario puede solicitar la eliminación de su cuenta en cualquier momento desde la configuración de la aplicación.</p>
-
-    <h2>13. Modificaciones</h2>
-    <p>Saison puede modificar estos Términos. Los cambios se notificarán a través de la Plataforma o por email, y entrarán en vigor conforme a lo indicado en la notificación.</p>
-
-    <h2>14. Ley aplicable y jurisdicción</h2>
-    <p>Estos Términos se rigen por el derecho francés.</p>
-
-    <h2>15. Contacto</h2>
-    <p>Para consultas sobre estos Términos: <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a></p>
+    <h2>1. Quiénes somos</h2>
+    <p>Saison es el nombre comercial de Federico Nicolas Alberti, entrepreneur individuel (EI), inscrito con el número 999 382 534 R.C.S. Marseille. Domicilio profesional: 93 Rue Paradis, 13006 Marseille, Francia. Teléfono (WhatsApp Business): +54 9 221 503-0021. Contacto: <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. Director de la publicación: Federico Alberti. Alojamiento del sitio y la aplicación: Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, Estados Unidos.</p>
+    <h2>2. Qué es Saison y qué no es</h2>
+    <p>Saison es una plataforma (app.saisonfr.com y saisonfr.com) que publica ofertas de trabajo de temporada en el sector HCR en Francia y ofrece herramientas y servicios de apoyo a quienes las buscan. No es una agencia de colocación, no garantiza que consigas empleo y no es parte del contrato que firmes con un empleador. La decisión de contratar es siempre del empleador. La información sobre visas, sueldos y normativa laboral es orientativa y no reemplaza el consejo de un profesional.</p>
+    <h2>3. Tu cuenta</h2>
+    <p>Podés ver las ofertas sin cuenta. Para postular y usar el resto de la plataforma necesitás crear una cuenta. Tenés que ser mayor de 18 años, dar datos verdaderos (incluida tu situación para trabajar en Francia) y cuidar tus credenciales. Sos responsable de lo que se haga desde tu cuenta.</p>
+    <h2>4. Planes y precios</h2>
+    <p>Hay un plan gratuito, con los límites indicados en la plataforma, y un acceso de pago único llamado Pase Saisonnier (€8) por 90 días, que no se renueva solo. También hay servicios puntuales (CV y asesoría, sección 5 bis), el Programa Saisonniers y el directorio de profesores, con las condiciones de las secciones 6 y 7. Los precios vigentes se muestran en la plataforma; un cambio de precio no afecta lo que ya pagaste. Los pagos los procesa Stripe y Saison no guarda los datos de tu tarjeta.</p>
+    <p>Las suscripciones con renovación automática contratadas antes de este cambio se siguen renovando hasta que las canceles desde tu cuenta o escribiendo a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. La cancelación vale desde el fin del período ya pagado.</p>
+    <h2>5. Desistimiento y reembolsos</h2>
+    <p>Si contratás a distancia, en principio tenés 14 días para desistir sin dar motivos (artículo L221-18 y siguientes del Code de la consommation), salvo que hayas empezado a usar el servicio con tu consentimiento expreso, en cuyo caso ese derecho puede limitarse. Para ejercerlo escribí a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. Fuera de eso, no hay reembolsos proporcionales por tiempo no utilizado, salvo que la ley lo exija. Para los servicios puntuales, el Programa y el directorio de profesores rigen además las secciones 5 bis, 6 y 7.</p>
+    <p>Pase Saisonnier: al pagar pedís acceso inmediato. El acceso se activa en el momento del pago y, como contenido digital que empieza a prestarse de inmediato con tu consentimiento expreso, reconocés que perdés el derecho de desistimiento desde ese momento (artículo L221-28 del Code de la consommation). Antes de pagar te lo mostramos en la pantalla de pago.</p>
+    <h2>5 bis. Servicios puntuales: CV y asesoría</h2>
+    <p>Son pagos únicos. El precio es €20 e incluye el Pase Saisonnier por 90 días; si ya tenés un Pase vigente, el precio es €12. El sistema calcula el precio al pagar según el estado de tu cuenta.</p>
+    <p>CV optimizado: tras el pago recibís un email con los pasos y, desde que tenemos tu CV actual y los datos que te pedimos, te lo entregamos optimizado al formato francés por email en 3 a 5 días hábiles. El CV es un trabajo personalizado: no garantiza que te contraten.</p>
+    <p>Asesoría 1 a 1: videollamada de 45 minutos con Federico. Tras el pago recibís por email un enlace personal y de un solo uso para reservar el día y la hora desde Cal.com. El enlace vale 30 días corridos desde el pago y podés reprogramar hasta 24 horas antes de la llamada.</p>
+    <p>En ambos casos, al pagar pedís que el servicio empiece ya. Si desistís dentro de los 14 días y el servicio no se prestó, te devolvemos el pago; si ya se prestó por completo (CV entregado o asesoría realizada), ya no corresponde el desistimiento; si se prestó en parte, pagás un importe proporcional a lo prestado. El Pase incluido se activa al instante y se rige por la sección 5.</p>
+    <h2 id="programa">6. Programa Saisonniers</h2>
+    <p>Es un acompañamiento de pago único (€100) que incluye llamada inicial, CV en francés, hoja de ruta personalizada, revisión de contrato, el Pase Saisonnier por 90 días y soporte por WhatsApp y email sin límite de consultas.</p>
+    <p>La fecha de inicio se pacta con vos y se te confirma por escrito antes de pagar. El CV se entrega como máximo 3 días hábiles después del inicio y de recibir tus datos. El acompañamiento dura hasta que firmes contrato o 45 días desde el inicio. El soporte lo dan personas; respondemos según disponibilidad, normalmente en menos de 48 horas hábiles. Saison no garantiza la contratación.</p>
+    <p>Podés desistir dentro de los 14 días desde la contratación escribiendo a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. Si pediste por escrito que el trabajo empiece antes de que termine ese plazo y luego desistís, pagás un importe proporcional al servicio ya prestado. Si desistís antes de la entrega del CV, te devolvemos los €100. Si desistís después, el importe por el trabajo realizado es de €60: te devolvemos €40 y se desactiva el acceso al Pase Saisonnier. Si no pediste el inicio anticipado, no debés nada.</p>
+    <p>Formulario modelo (opcional): "A la atención de Federico Alberti (Saison), <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>: les notifico mi desistimiento del contrato de prestación de servicios «Programa Saisonniers». Contratado el: ___. Nombre: ___. Dirección: ___. Firma (solo si es en papel): ___. Fecha: ___."</p>
+    <h2 id="directorio">7. Directorio de profesores de francés</h2>
+    <p>Saison publica fichas de profesores independientes y te pone en contacto con ellos. Los profesores no son empleados ni representantes de Saison, fijan su precio y responden por sus clases y sus obligaciones fiscales. Saison no garantiza resultados.</p>
+    <p>Pagás a Saison, con tarjeta a través de Stripe, el precio por hora de la ficha por tu primera clase. La da el profesor y Saison retiene ese pago como contraprestación por la presentación y la gestión de la reserva. Cuando se confirma el pago te entregamos el contacto del profesor y las clases siguientes se acuerdan y se pagan directamente con él.</p>
+    <p>Orden del listado: primero aparecen los profesores con mejor valoración promedio (que se muestra desde 3 valoraciones) y después los que todavía no la tienen, en el orden que define Saison. Ningún profesor paga por aparecer ni por mejorar su posición. Solo puede valorar un alumno que pagó su primera clase con ese profesor, una vez por reserva, y nadie recibe beneficios por valorar. Saison no modifica las valoraciones y solo descarta las ilegales, ofensivas o claramente falsas.</p>
+    <p>Al pagar pedís recibir el contacto de inmediato y entendés que, una vez entregado, el servicio de presentación queda prestado y no corresponde el desistimiento de 14 días. Si el profesor no responde o no da la primera clase dentro de los 7 días hábiles posteriores al pago, escribinos y te ponemos con otro profesor de igual o menor tarifa sin costo; si no hay otro disponible, o preferís no seguir, te devolvemos el pago.</p>
+    <h2>8. Tu CV y tus datos frente a empleadores</h2>
+    <p>Si subís tu CV y lo aceptás expresamente, Saison puede compartirlo con empleadores en relación con ofertas de temporada. Podés retirar ese consentimiento y borrar tu CV cuando quieras desde tu cuenta. Las alertas por email se envían solo si las activás. Los detalles están en la Política de Privacidad.</p>
+    <h2>9. Uso de la plataforma</h2>
+    <p>No uses Saison para fines distintos a buscar trabajo de temporada, no des información falsa, no compartas tu cuenta, no eludas los límites del plan gratuito (por ejemplo con varias cuentas) ni copies masivamente el contenido. Podemos suspender o cerrar una cuenta ante un incumplimiento grave, incluida la información falsa sobre tu documentación. Podés pedir la baja de tu cuenta cuando quieras desde la configuración.</p>
+    <h2>10. Contenido de terceros y responsabilidad</h2>
+    <p>Las ofertas las publican o nos las envían empleadores. No garantizamos que estén siempre vigentes ni las condiciones finales que ofrezca el empleador, y no respondemos por las decisiones que tomes en base a la información de la plataforma. Esto no limita los derechos que la ley te reconoce como consumidor.</p>
+    <h2>11. Propiedad intelectual</h2>
+    <p>Los textos, el diseño, la marca y las herramientas de Saison son de su titular y no pueden reproducirse ni explotarse sin autorización.</p>
+    <h2>12. Datos personales</h2>
+    <p>El tratamiento de tus datos se rige por la Política de Privacidad, que forma parte de estos términos.</p>
+    <h2>13. Cambios</h2>
+    <p>Podemos modificar estos términos. Si el cambio es importante, te avisamos por la plataforma o por email.</p>
+    <h2>14. Ley aplicable y reclamos</h2>
+    <p>Estos términos se rigen por el derecho francés, sin perjuicio de las normas imperativas de protección al consumidor de tu país de residencia. Antes de acudir a un tribunal, escribinos a <a href="mailto:contact@saisonfr.com">contact@saisonfr.com</a>. Como consumidor tenés derecho a recurrir a un mediador de consumo. Saison todavía no está adherida a ninguno; cuando lo esté, publicaremos aquí sus datos.</p>
   </div>
 </div>
 
