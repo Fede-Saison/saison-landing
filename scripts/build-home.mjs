@@ -56,4 +56,27 @@ if (ofertas && ofertas.length) {
   console.log(`Home: ${elegidas.length} ofertas destacadas, ${ofertas.length} activas.`);
 } else console.log("Home: sin ofertas; se conserva el bloque anterior.");
 
+// Profesores de frances: 3 con foto, ordenados por valoracion (mas alta primero). Mientras nadie tenga valoraciones,
+// el desempate rota cada dia (semilla = fecha) para no favorecer siempre a los mismos. Sin datos, deja el ultimo bloque guardado.
+let profes = null;
+if (process.env.PROFES_FIXTURE) profes = JSON.parse(readFileSync(process.env.PROFES_FIXTURE, "utf8"));
+else if (URL_ && ANON) {
+  try {
+    const r = await fetch(`${URL_}/rest/v1/profesores_publicos?select=slug,nombre,pais_origen,precio_hora,rating,n_valoraciones,orden_manual,foto_url,especialidades`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
+    if (r.ok) profes = await r.json(); else console.error("Home: profesores HTTP " + r.status);
+  } catch (e) { console.error("Home: no pude leer profesores:", e.message); }
+}
+if (profes) {
+  const semilla = new Date().toISOString().slice(0, 10);
+  const azar = (p) => [...(semilla + p.slug)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const conFoto = profes.filter((p) => typeof p.foto_url === "string" && /^https:\/\//.test(p.foto_url));
+  conFoto.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || (b.n_valoraciones ?? 0) - (a.n_valoraciones ?? 0) || (a.orden_manual ?? 999) - (b.orden_manual ?? 999) || azar(a) - azar(b));
+  const top = conFoto.slice(0, 3);
+  const nombre = (n) => { const t = String(n).trim(); return t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t; };
+  const corto = (n) => { const w = nombre(n).split(/\s+/); return w.length > 2 ? `${w[0]} ${w[w.length - 2]}` : w.join(" "); };
+  const tarjeta = (p) => `<a class="pf" href="/profesores/${esc(p.slug)}/"><img src="${esc(p.foto_url)}" alt="Foto de ${esc(corto(p.nombre))}" loading="lazy" width="72" height="72"><div class="pf-b"><div class="pf-n">${esc(corto(p.nombre))}</div><div class="pf-s">${esc(p.pais_origen || "")}${(p.especialidades || [])[0] ? " · " + esc(p.especialidades[0]) : ""}</div></div><div class="pf-r"><b>€${Number(p.precio_hora).toLocaleString("es-ES", { maximumFractionDigits: 2 })}<small>/hora</small></b><span>${p.rating != null ? `★ ${Number(p.rating).toFixed(1)} (${p.n_valoraciones})` : "Profesor nuevo"}</span></div></a>`;
+  if (top.length === 3) html = reemplazar(html, "PROFES", top.map(tarjeta).join(""));
+  console.log(`Home: ${top.length} profesores destacados.`);
+}
+
 writeFileSync("index.html", html);
