@@ -8,6 +8,8 @@ h1{font-size:22px;margin:8px 0 4px}.m{color:#5b6475;font-size:14px;margin:0 0 12
 @media(max-width:760px){.c{grid-template-columns:1fr}}
 iframe{width:100%;height:640px;border:1px solid #e6e2d6;border-radius:8px}
 h2{font-size:18px;margin:0}label{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}
+input[type=email],input[type=password],input[inputmode]{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #d6d1c2;border-radius:8px;margin:0 0 10px}
+#in{max-width:340px}#in button{width:100%}#in img{width:200px;height:200px;background:#fff;display:block;margin:0 0 10px}#in code{word-break:break-all}
 textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d6d1c2;border-radius:8px;margin-top:8px}
 .b{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px;cursor:pointer;background:#e9e5d8;color:#0B1426}
@@ -18,14 +20,40 @@ button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:1
 <h1>CV para revisar</h1><p class="m" id="s"></p><div id="e"></div><div id="l">Cargando…</div>
 <script>
 var PROD=/(^|\.)saisonfr\.com$/.test(location.hostname);
-var API='https://'+(PROD?'bipboatssbxxneukqxdk':'fozojvdriqvpnoaoqarr')+'.supabase.co/functions/v1/revisar-cv';
-var K=''; try{ var m=location.hash.match(/k=([0-9a-f]+)/); if(m){K=m[1]; history.replaceState(null,'',location.pathname); localStorage.setItem('rk',K);} K=K||localStorage.getItem('rk')||''; }catch(e){}
+var SB='https://'+(PROD?'bipboatssbxxneukqxdk':'fozojvdriqvpnoaoqarr')+'.supabase.co';
+var PUB=PROD?'sb_publishable_gPuoCRWnESWuvZ2L154E1w_uyfdPJZp':'sb_publishable_1Cxd6R9Ghy5ZaiW-OLjlgQ_5N6iJP3J';
+var API=SB+'/functions/v1/revisar-cv';
+// La sesion vive solo en esta pestana: al cerrarla hay que volver a entrar.
+var T=''; try{ T=sessionStorage.getItem('cvt')||''; localStorage.removeItem('rk'); }catch(e){}
 var ENVIA=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
-function req(o){o=o||{};o.headers={'x-key':K,'content-type':'application/json'};return fetch(API,o).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Error');return j})})}
+function leer(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.msg||j.error_description||'Error');e.status=r.status;throw e}return j})}
+function req(o){o=o||{};o.headers={authorization:'Bearer '+T,'content-type':'application/json'};return fetch(API,o).then(leer)}
+function auth(ruta,cuerpo,token){var h={apikey:PUB,'content-type':'application/json'};if(token)h.authorization='Bearer '+token;
+  return fetch(SB+'/auth/v1/'+ruta,{method:cuerpo?'POST':'GET',headers:h,body:cuerpo?JSON.stringify(cuerpo):undefined}).then(leer)}
+function fallo(e){$('e').textContent=e.message}
+function salir(msg){T='';try{sessionStorage.removeItem('cvt')}catch(e){}$('s').textContent='';$('e').textContent=msg||'';
+  $('l').innerHTML='<form id="in"><input type="email" name="email" placeholder="Email" autocomplete="username" required><input type="password" name="clave" placeholder="Contraseña" autocomplete="current-password" required><button class="ok">Entrar</button></form>';
+  $('in').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';var f=ev.target;
+    auth('token?grant_type=password',{email:f.email.value,password:f.clave.value}).then(function(s){
+      var v=(s.user.factors||[]).filter(function(x){return x.status==='verified'&&x.factor_type==='totp'})[0];
+      if(v)return pedirCodigo(s.access_token,v.id);
+      // Primera vez: se limpian altas a medias y se muestra el QR.
+      var viejos=(s.user.factors||[]).map(function(x){return fetch(SB+'/auth/v1/factors/'+x.id,{method:'DELETE',headers:{apikey:PUB,authorization:'Bearer '+s.access_token}})});
+      return Promise.all(viejos).then(function(){return auth('factors',{factor_type:'totp',friendly_name:'Revisar CV'},s.access_token)})
+        .then(function(n){pedirCodigo(s.access_token,n.id,n.totp)});
+    }).catch(fallo)}}
+function pedirCodigo(token,factor,alta){
+  var qr=alta?'<p class="m">Escaneá este QR con una app de autenticación y escribí el código que te muestre.</p><img alt="QR"><p class="m">O cargá esta clave a mano: <code></code></p>':'<p class="m">Código de tu app de autenticación.</p>';
+  $('l').innerHTML='<form id="in">'+qr+'<input inputmode="numeric" name="codigo" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos" required><button class="ok">Verificar</button></form>';
+  if(alta){var src=alta.qr_code;if(src.indexOf('data:')!==0)src='data:image/svg+xml;utf8,'+encodeURIComponent(src);else src='data:image/svg+xml;utf8,'+encodeURIComponent(src.slice(src.indexOf(',')+1));
+    $('l').querySelector('img').src=src;$('l').querySelector('code').textContent=alta.secret}
+  $('in').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';var c=ev.target.codigo.value;
+    auth('factors/'+factor+'/challenge',{},token).then(function(d){return auth('factors/'+factor+'/verify',{challenge_id:d.id,code:c},token)})
+      .then(function(s){T=s.access_token;try{sessionStorage.setItem('cvt',T)}catch(e){}$('l').textContent='Cargando…';cargar()}).catch(fallo)}}
 function cargar(){
-  if(!K){$('l').textContent='Falta la clave. Abrí el link completo (el que termina en #k=…).';return}
+  if(!T){salir();return}
   req().then(function(j){
     ENVIA=j.envio_activo;
     $('s').textContent=j.total+' pendiente(s) · '+(ENVIA?'Los mails se envían de verdad.':'Modo prueba: no se envía ningún mail.');
@@ -37,7 +65,7 @@ function cargar(){
       +'<br>'+(p.paginas?p.paginas+' página(s) · ':'')+(p.pase?'Tiene Pase: €12':'Sin Pase: €20')+'</p>'+cajas
       +'<textarea rows="2" maxlength="400" placeholder="Línea personal para el mail (opcional)"></textarea>'
       +'<div class="b"><button data-a="ok">Está bien</button><button data-a="vista">Ver mail</button><button class="ok" data-a="ofrecer">Ofrecer optimización</button></div><div class="v"></div></div></div>'}).join('')
-  }).catch(function(e){$('l').textContent='';$('e').textContent=e.message})
+  }).catch(function(e){if(e.status===401){salir('Sin acceso o sesión vencida. Volvé a entrar.');return}$('l').textContent='';$('e').textContent=e.message})
 }
 document.addEventListener('click',function(ev){var b=ev.target.closest('button[data-a]');if(!b)return;var c=b.closest('.c'),a=b.dataset.a,t=b.textContent;
   var fallas=[].slice.call(c.querySelectorAll('input:checked')).map(function(i){return i.value});
