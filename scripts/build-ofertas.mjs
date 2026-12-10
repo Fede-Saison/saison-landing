@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { esc, SITE } from "../profesores/render.mjs";
 import { ogOferta } from "./og-oferta.mjs";
+import { ogListado } from "./og-listado.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const APP = "https://app.saisonfr.com";
@@ -69,17 +70,25 @@ const CTA = `<div class="cta-box"><div><div class="cta-t">Mirá todas las oferta
 const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) });
 const listLd = (nombre, lista) => ({ "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: lista.slice(0, 50).map((o, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + o.url })) });
 
-function listado({ path, h1, lead, texto = "", lista, act, title, desc, crumbs }) {
+function listado({ path, h1, lead, texto = "", lista, act, title, desc, crumbs, image }) {
   const vis = lista.slice(0, MAX_LISTA);
   const body = `<main class="of-wrap"><div class="of-crumb">${crumbs.map(([n, u]) => (u ? `<a href="${u}">${esc(n)}</a>` : esc(n))).join(" / ")}</div><h1>${esc(h1)}</h1><p class="of-lead">${lead}</p>${chipsNav(act)}<div class="of-bar">${TOG}<span class="count" id="of-count" data-total="${vis.length}">${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"}${lista.length > vis.length ? ` · mostrando las ${vis.length} más recientes` : ""}</span></div><div class="of-list" id="of-list">${vis.map(card).join("")}</div>${CTA}${texto ? `<section class="of-texto">${texto}</section>` : ""}</main>`;
-  w(path.slice(1) + "index.html", pagina({ title, desc, path, body, ld: [listLd(h1, vis), crumbLd(crumbs.map(([n, u]) => [n, u || path]))] }));
+  w(path.slice(1) + "index.html", pagina({ title, desc, path, body, image, ld: [listLd(h1, vis), crumbLd(crumbs.map(([n, u]) => [n, u || path]))] }));
 }
 
 const TEXTO_BASE = `<h2>Cómo funciona el trabajo de temporada en Francia</h2><p>La temporada de invierno va de diciembre a abril, en los Alpes y los Pirineos. La de verano va de marzo a octubre, en la Costa Azul, la Costa Atlántica y Córcega. Desde el 1 de diciembre de 2026 el SMIC es de €12,51 la hora bruto, unos €1.502 netos al mes por 35 horas, y en hospitalidad lo normal son 39 a 43 horas con horas extra pagadas. Muchos contratos incluyen alojamiento y comida. Para postular necesitás poder trabajar en Francia: pasaporte de la Unión Europea, titre de séjour o visa Working Holiday aprobada o en trámite avanzado.</p>`;
 
 // /ofertas/
+// El nombre lleva las cifras: asi WhatsApp y Facebook no se quedan con la imagen vieja en cache.
+let ogOfertas;
+try {
+  const nombre = `og/ofertas/listado-${ofertas.length}-${conAloj.length}.png`;
+  mkdirSync("og/ofertas", { recursive: true });
+  writeFileSync(nombre, await ogListado({ total: ofertas.length, conAlojamiento: conAloj.length }));
+  ogOfertas = `${SITE}/${nombre}`;
+} catch (e) { console.error("OG listado fallo", e.message); }
 const recientes = ofertas.slice(0, 48);
-listado({ path: "/ofertas/", h1: "Trabajo de temporada en Francia con alojamiento incluido", lead: `Ofertas actualizadas de hotelería y restauración en Francia, en español. Hoy hay ${ofertas.length} ofertas activas, ${conAloj.length} con alojamiento incluido. Las ves sin cuenta; para postular creás tu cuenta gratis.`, lista: recientes, act: "todas", crumbs: [["Inicio", "/"], ["Ofertas", ""]], title: "Trabajo de temporada en Francia con alojamiento incluido · Saison", desc: `${ofertas.length} ofertas de trabajo de temporada en Francia en hotelería y restauración, en español, con alojamiento incluido. Mirá las ofertas y postulá gratis en Saison.`, texto: TEXTO_BASE });
+listado({ path: "/ofertas/", image: ogOfertas, h1: "Trabajo de temporada en Francia con alojamiento incluido", lead: `Ofertas actualizadas de hotelería y restauración en Francia, en español. Hoy hay ${ofertas.length} ofertas activas, ${conAloj.length} con alojamiento incluido. Las ves sin cuenta; para postular creás tu cuenta gratis.`, lista: recientes, act: "todas", crumbs: [["Inicio", "/"], ["Ofertas", ""]], title: "Trabajo de temporada en Francia con alojamiento incluido · Saison", desc: `${ofertas.length} ofertas de trabajo de temporada en Francia en hotelería y restauración, en español, con alojamiento incluido. Mirá las ofertas y postulá gratis en Saison.`, texto: TEXTO_BASE });
 const totalNote = ofertas.length;
 // /ofertas/con-alojamiento/
 listado({ path: "/ofertas/con-alojamiento/", h1: "Ofertas de trabajo en Francia con alojamiento incluido", lead: `${conAloj.length} ofertas de temporada en Francia donde el empleador incluye alojamiento. Es la forma de ahorrar casi todo tu sueldo neto durante la temporada.`, lista: conAloj, act: "aloj", crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], ["Con alojamiento", ""]], title: "Trabajo en Francia con alojamiento incluido · Ofertas · Saison", desc: `${conAloj.length} ofertas de trabajo de temporada en Francia con alojamiento incluido en hotelería y restauración. Mirá las ofertas y postulá gratis.`, texto: TEXTO_BASE });
