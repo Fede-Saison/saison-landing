@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Genera las cards del blog y el schema BlogPosting a partir de articles.json.
-// Uso: node build-blog.js   (ejecutar desde la carpeta /blog, o con `node blog/build-blog.js` desde la raíz del repo)
+// Uso: node build-blog.cjs   (ejecutar desde la carpeta /blog, o con `node blog/build-blog.cjs` desde la raíz del repo)
 const fs = require('fs');
 const path = require('path');
 
