@@ -8,13 +8,17 @@ const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const COLS = "id,titulo,region,localidad,puesto,alojamiento,fecha_publicacion,created_at";
 const MIN_PAGINA = 5; // mismo umbral que build-ofertas.mjs: solo se enlaza a paginas que existen
 
-const FAQ = [
-  ["¿Cómo encuentro trabajo de temporada en Francia con Saison?", "Mirás las ofertas sin registrarte, filtrás por región, puesto y alojamiento incluido, y creás tu cuenta gratis para postular. Todas están en español y se suman más de 100 nuevas por semana. Si querés acompañamiento personal, podés sumar el Programa Saisonniers."],
-  ["¿Necesito tener la visa Working Holiday (VVT) o pasaporte europeo?", "Sí. Todas las ofertas son para gente ya autorizada a trabajar en Francia: pasaporte europeo, titre de séjour, o VVT aprobada o en trámite avanzado. Saison no tramita visas, eso lo gestionás vos con tu consulado. Si todavía estás explorando, podés usar Saison para ver qué puestos y regiones encajan con tu perfil mientras tramitás los papeles."],
-  ["¿Qué nivel de francés necesito para trabajar en Francia?", "Depende del puesto. Lavaplatos, housekeeping, ayudante de cocina y runner aceptan nivel A1 o incluso ninguno. Polivalente, bagagiste y mantenimiento piden A2 básico. Commis de salle, mesero, chef de rang y bartender arrancan en B1-B2. Recepción es el perfil más competitivo: B2 + inglés, y en hoteles grandes o de alta categoría suelen pedir francés muy fluido más experiencia previa. En la app tenés una guía por puesto con el nivel exacto."],
-  ["¿Cuánto cuesta usar Saison? ¿Es un pago único o una suscripción?", "Empezás gratis, con una carta de presentación por día. Si querés cartas ilimitadas y todas las herramientas, el Pase Saisonnier es €8 pago único por 90 días. También podés contratar servicios puntuales (CV o asesoría, €20) o el Programa Saisonniers con acompañamiento completo (€100, pago único). Ninguna opción es suscripción: no se renueva sola."],
-  ["¿Saison es una agencia de reclutamiento o una plataforma?", "Saison es una plataforma que combina tecnología con acompañamiento humano basado en experiencia real en el terreno. No somos una agencia de colocación ni garantizamos un puesto: vos elegís cuánto apoyo querés, desde las herramientas gratuitas para hacerlo por tu cuenta hasta el acompañamiento completo."],
+// Misma fuente que /faq/ (faq/faq.json) para que las respuestas nunca diverjan. Orden y seleccion de la portada:
+const FAQ_PORTADA = [
+  "¿Qué nivel de francés necesito para trabajar en Francia?",
+  "¿Cuánto puedo ahorrar en una temporada en Francia?",
+  "¿Cuánto se cobra haciendo una temporada en Francia?",
+  "¿Qué puestos de temporada hay en Francia?",
+  "¿Cuánto cuesta usar Saison? ¿Es un pago único o una suscripción?",
+  "¿Qué incluye el Programa Saisonniers?",
 ];
+const FAQ_TODAS = JSON.parse(readFileSync("faq/faq.json", "utf8"));
+const FAQ = FAQ_PORTADA.map((q) => { const x = FAQ_TODAS.find((f) => f.q === q); if (!x) throw new Error("FAQ no encontrada en faq.json: " + q); return [x.q, x.a]; });
 
 const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const reemplazar = (html, marca, contenido) => {
