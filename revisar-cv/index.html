@@ -59,11 +59,11 @@ function cargar(){
     $('s').textContent=j.total+' pendiente(s) · '+(ENVIA?'Los mails se envían de verdad.':'Modo prueba: no se envía ningún mail.');
     if(!j.items.length){$('l').innerHTML='<p>No hay CV pendientes.</p>';return}
     $('l').innerHTML=j.items.map(function(p){
-      var cajas=Object.keys(j.fallas).map(function(f){return '<label><input type="checkbox" value="'+f+'"'+(p.marcas.indexOf(f)>-1?' checked':'')+'><span>'+esc(j.fallas[f])+'</span></label>'}).join('');
+      var cajas=Object.keys(j.fallas).map(function(f){return '<label><input type="checkbox" value="'+f+'"'+((p.elegidas||p.marcas).indexOf(f)>-1?' checked':'')+'><span>'+esc(j.fallas[f])+'</span></label>'}).join('');
       return '<div class="c" data-id="'+esc(p.id)+'"><div>'+(p.cv?'<iframe src="'+esc(p.cv)+'" title="CV"></iframe><p class="m"><a href="'+esc(p.cv)+'" target="_blank" rel="noopener noreferrer">Abrir el CV en otra pestaña</a></p>':'<p>No se pudo abrir el CV.</p>')+'</div>'
       +'<div><h2>'+esc(p.nombre||'Sin nombre')+'</h2><p class="m">'+esc([p.puesto,p.frances,p.disponibilidad,p.region].filter(Boolean).join(' · '))
       +'<br>'+(p.paginas?p.paginas+' página(s) · ':'')+(p.pase?'Tiene Pase: €12':'Sin Pase: €20')+'</p>'+cajas
-      +'<textarea rows="2" maxlength="400" placeholder="Línea personal para el mail (opcional)"></textarea>'
+      +'<textarea rows="2" maxlength="400" placeholder="Línea personal para el mail (opcional)">'+esc(p.nota)+'</textarea>'
       +'<div class="b"><button data-a="ok">Está bien</button><button data-a="vista">Ver mail</button><button class="ok" data-a="ofrecer">Ofrecer optimización</button></div><div class="v"></div></div></div>'}).join('')
   }).catch(function(e){if(e.status===401){salir('Sin acceso o sesión vencida. Volvé a entrar.');return}$('l').textContent='';$('e').textContent=e.message})
 }
