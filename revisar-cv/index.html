@@ -17,7 +17,7 @@ button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:1
 .p b{display:block;padding:10px 14px;font-size:14px;border-bottom:1px solid #e6e2d6}
 #e{color:#b00020}a{color:#0A3AF2}
 </style></head><body>
-<h1>CV para revisar</h1><p class="m" id="s"></p><div id="e"></div><div id="l">Cargando…</div>
+<h1>CV para revisar</h1><p class="m" id="s"></p><div id="e"></div><div id="t"></div><div id="l">Cargando…</div>
 <script>
 var PROD=/(^|\.)saisonfr\.com$/.test(location.hostname);
 var SB='https://'+(PROD?'bipboatssbxxneukqxdk':'fozojvdriqvpnoaoqarr')+'.supabase.co';
@@ -25,7 +25,7 @@ var PUB=PROD?'sb_publishable_gPuoCRWnESWuvZ2L154E1w_uyfdPJZp':'sb_publishable_1C
 var API=SB+'/functions/v1/revisar-cv';
 // La sesion vive solo en esta pestana: al cerrarla hay que volver a entrar.
 var T=''; try{ T=sessionStorage.getItem('cvt')||''; localStorage.removeItem('rk'); }catch(e){}
-var ENVIA=false;
+var ENVIA=false, FALLIDOS={};
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function leer(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.msg||j.error_description||'Error');e.status=r.status;throw e}return j})}
@@ -52,11 +52,29 @@ function pedirCodigo(token,factor,alta){
   $('in').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';var c=ev.target.codigo.value;
     auth('factors/'+factor+'/challenge',{},token).then(function(d){return auth('factors/'+factor+'/verify',{challenge_id:d.id,code:c},token)})
       .then(function(s){T=s.access_token;try{sessionStorage.setItem('cvt',T)}catch(e){}$('l').textContent='Cargando…';cargar()}).catch(fallo)}}
+function revisado(p){return p.elegidas&&p.elegidas.length&&!FALLIDOS[p.id]}
+// De a uno y con pausa, para no pasar el limite de envios por segundo.
+function enviarTodos(){
+  if(!confirm('¿Enviar ahora el mail a todas las personas que ya marcaste?'))return;
+  var enviados=0,errores=[];$('t').innerHTML='';
+  function tanda(){return req().then(function(j){
+    var cola=j.items.filter(revisado);
+    if(!cola.length){alert('Enviados: '+enviados+(errores.length?'\nSin enviar: '+errores.join(', '):''));cargar();return}
+    $('l').textContent='Enviando…';
+    return cola.reduce(function(antes,p){return antes.then(function(){
+      return req({method:'POST',body:JSON.stringify({id:p.id,accion:'ofrecer',fallas:p.elegidas,nota:p.nota})})
+        .then(function(r){if(r.enviado)enviados++;else throw new Error('envío apagado')})
+        .catch(function(e){FALLIDOS[p.id]=1;errores.push((p.nombre||p.id)+' ('+e.message+')')})
+        .then(function(){$('s').textContent='Enviados: '+enviados;return new Promise(function(ok){setTimeout(ok,800)})})})},Promise.resolve()).then(tanda)})}
+  tanda().catch(function(e){alert('Se cortó: '+e.message+'\nEnviados hasta acá: '+enviados);cargar()})
+}
+document.addEventListener('click',function(ev){if(ev.target.id==='todos')enviarTodos()});
 function cargar(){
   if(!T){salir();return}
   req().then(function(j){
     ENVIA=j.envio_activo;
     $('s').textContent=j.total+' pendiente(s) · '+(ENVIA?'Los mails se envían de verdad.':'Modo prueba: no se envía ningún mail.');
+    $('t').innerHTML=ENVIA&&j.items.some(revisado)?'<div class="b" style="margin:0 0 16px"><button class="ok" id="todos">Enviar todas las que ya revisaste</button></div>':'';
     if(!j.items.length){$('l').innerHTML='<p>No hay CV pendientes.</p>';return}
     $('l').innerHTML=j.items.map(function(p){
       var cajas=Object.keys(j.fallas).map(function(f){return '<label><input type="checkbox" value="'+f+'"'+((p.elegidas||p.marcas).indexOf(f)>-1?' checked':'')+'><span>'+esc(j.fallas[f])+'</span></label>'}).join('');
