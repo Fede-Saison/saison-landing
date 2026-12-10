@@ -2,7 +2,7 @@
 // Uso: node scripts/check-og.mjs   (sale con codigo 1 si hay problemas)
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
-const SKIP = new Set(["node_modules", ".git", "scripts", "revisar", "vivier"]);
+const SKIP = new Set(["node_modules", ".git", "scripts", "revisar", "revisar-cv", "vivier"]);
 const SKIP_FILE = new Set(["employeurs.html"]); // redirige a /employeurs
 let paginas = 0; const prob = [];
 function rec(d) {

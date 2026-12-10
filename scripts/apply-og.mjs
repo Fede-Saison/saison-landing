@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from "
 import { join } from "node:path";
 import { esc, SITE } from "../profesores/render.mjs";
 
-const SKIP = new Set(["node_modules", ".git", "scripts", "revisar", "vivier"]);
+const SKIP = new Set(["node_modules", ".git", "scripts", "revisar", "revisar-cv", "vivier"]);
 const SKIP_FILE = new Set(["employeurs.html"]); // redirige a /employeurs
 const POR_RUTA = { "/planes/": "planes", "/nosotros/": "nosotros", "/faq/": "faq", "/programa-saisonniers.html": "programa", "/profesores/": "profesores", "/terminos.html": "legal", "/privacidad.html": "legal", "/blog/": "blog", "/employeurs": "default" };
 function imagen(ruta) {
