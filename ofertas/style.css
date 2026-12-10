@@ -38,3 +38,4 @@
 .sim-n{font-size:13px;color:var(--muted);line-height:1.5;max-width:60ch}
 
 .est{display:inline-block;margin-left:6px;vertical-align:middle;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(11,20,38,.5);border:1px solid rgba(11,20,38,.22);border-radius:999px;padding:1px 7px;line-height:1.5;white-space:nowrap}
+.rel-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:28px 0 8px}.rel-links a{font-size:14px;color:var(--cobalt);text-decoration:none;border-bottom:1px solid rgba(10,58,242,.25)}.rel-links a:hover{border-bottom-color:var(--cobalt)}
