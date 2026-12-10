@@ -2,6 +2,7 @@
 // Sin variables, escribe solo los "shells" (la pagina se hidrata en el navegador).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { ogCard } from "./og-card.mjs";
+import { ogProfesores } from "./og-especiales.mjs";
 import { cardHTML, fichaHTML, jsonLdFicha, esc, SITE, precio } from "../profesores/render.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
@@ -56,6 +57,12 @@ w("profesores/ficha.html", pagina({ title: "Profesor de francés · Saison", des
 w("profesores/gracias/index.html", pagina({ title: "Tu reserva · Saison", desc: "Tu reserva de primera clase.", path: "/profesores/gracias/", body: `<div class="ficha"><div id="gracias-host"></div></div>`, noindex: true }));
 
 mkdirSync("og/profesores", { recursive: true });
+// Imagen de /profesores/ con el precio minimo real (apply-og la toma si existe). El precio va en el nombre para saltar la cache.
+const precios = profes.map((p) => Number(p.precio_hora)).filter((n) => n > 0);
+if (precios.length) {
+  const desde = Math.min(...precios);
+  try { writeFileSync(`og/profesores/_listado-${desde}.png`, await ogProfesores({ desde })); } catch (e) { console.error("OG listado de profesores fallo", e.message); }
+}
 const corto = (n) => { const t = String(n).trim(); const x = (t === t.toUpperCase() ? t.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : t).split(/\s+/); return x.length > 2 ? `${x[0]} ${x[x.length - 2]}` : x.join(" "); };
 for (const p of profes) {
   try { writeFileSync(`og/profesores/${p.slug}.png`, await ogCard({ kicker: "Clases de francés online", titulo: corto(p.nombre), linea: (p.especialidades || [])[0] || "", chip: `${precio(p.precio_hora)} por hora`, pie: "Mirá su ficha y reservá tu primera clase." })); } catch (e) { console.error("OG profesor fallo", p.slug, e.message); }

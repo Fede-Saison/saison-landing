@@ -8,6 +8,10 @@ const SKIP = new Set(["node_modules", ".git", "scripts", "revisar", "vivier"]);
 const SKIP_FILE = new Set(["employeurs.html"]); // redirige a /employeurs
 const POR_RUTA = { "/planes/": "planes", "/nosotros/": "nosotros", "/faq/": "faq", "/programa-saisonniers.html": "programa", "/profesores/": "profesores", "/terminos.html": "legal", "/privacidad.html": "legal", "/blog/": "blog", "/employeurs": "default" };
 function imagen(ruta) {
+  if (ruta === "/profesores/") {
+    const l = existsSync("og/profesores") && readdirSync("og/profesores").find((f) => /^_listado-[\d.]+\.png$/.test(f));
+    return l ? `/og/profesores/${l}` : "/og/paginas/profesores-v2.png";
+  }
   const mp = ruta.match(/^\/profesores\/([^/]+)\/$/);
   if (mp && existsSync(`og/profesores/${mp[1]}.png`)) return `/og/profesores/${mp[1]}.png`;
   if (mp) return "/og/paginas/profesores.png";
