@@ -29,7 +29,9 @@ const fecha = (o) => (o.fecha_publicacion || String(o.created_at).slice(0, 10));
 const sumaDias = (iso, d) => { const t = new Date(iso + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + d); return t.toISOString(); };
 // "~€1.800 neto/mes" = estimacion de Saison cuando el empleador no informo salario (scripts de carga). Se rotula siempre como tal.
 const esEstimado = (s) => /^\s*~/.test(String(s ?? ""));
-const salarioTxt = (s) => (esEstimado(s) ? `${s} (estimado por Saison)` : s);
+const EST_TXT = "Estimado por Saison: el empleador no declaró el salario de esta oferta.";
+// Rotulo minimo y consistente con la app: cifra + pastilla "Estimado" (con tooltip). Devuelve HTML ya escapado.
+const salarioHtml = (s) => (esEstimado(s) ? `${esc(String(s).replace(/^\s*~\s*/, ""))}<span class="est" title="${esc(EST_TXT)}">Estimado</span>` : esc(s));
 const limpio = (s) => { const t = String(s ?? "").trim(); return t && !/^consultar/i.test(t) ? t : ""; };
 for (const o of ofertas) { o.slug = `${slug(o.titulo)}-${slug(o.localidad)}-${String(o.id).slice(0, 8)}`; o.url = `/ofertas/${o.slug}/`; }
 
@@ -58,7 +60,7 @@ const w = (f, c) => { mkdirSync(f.split("/").slice(0, -1).join("/") || ".", { re
 
 const lugar = (o) => `${esc(o.localidad)}${o.region && o.region !== "Otras" ? " · " + esc(o.region) : ""}`;
 function card(o) {
-  const det = [limpio(o.contrato) && esc(o.contrato), limpio(o.salario) && esc(salarioTxt(o.salario))].filter(Boolean).join(" · ");
+  const det = [limpio(o.contrato) && esc(o.contrato), limpio(o.salario) && salarioHtml(o.salario)].filter(Boolean).join(" · ");
   return `<a class="ocard" href="${o.url}" data-aloj="${o.alojamiento ? 1 : 0}"><div class="oc-main"><div class="oc-t">${esc(o.titulo)}</div><div class="oc-s">${lugar(o)}</div>${det ? `<div class="oc-d">${det}</div>` : ""}</div><span class="badge ${o.alojamiento ? "si" : "no"}">${o.alojamiento ? "Alojamiento incluido" : "Sin alojamiento"}</span></a>`;
 }
 const TOG = `<button type="button" class="tog" id="tog-aloj" aria-pressed="false"><span class="tog-t"><span class="tog-k"></span></span>Solo con alojamiento incluido</button>`;
@@ -73,7 +75,7 @@ function listado({ path, h1, lead, texto = "", lista, act, title, desc, crumbs }
   w(path.slice(1) + "index.html", pagina({ title, desc, path, body, ld: [listLd(h1, vis), crumbLd(crumbs.map(([n, u]) => [n, u || path]))] }));
 }
 
-const TEXTO_BASE = `<h2>Cómo funciona el trabajo de temporada en Francia</h2><p>La temporada de invierno va de diciembre a abril, en los Alpes y los Pirineos. La de verano va de abril a octubre, en la Costa Azul, la Costa Atlántica y Córcega. Desde el 1 de diciembre de 2026 el SMIC es de €12,51 la hora bruto, unos €1.502 netos al mes por 35 horas, y en hospitalidad lo normal son 39 a 43 horas con horas extra pagadas. Muchos contratos incluyen alojamiento y comida. Para postular necesitás poder trabajar en Francia: pasaporte de la Unión Europea, titre de séjour o visa Working Holiday aprobada o en trámite avanzado.</p>`;
+const TEXTO_BASE = `<h2>Cómo funciona el trabajo de temporada en Francia</h2><p>La temporada de invierno va de diciembre a abril, en los Alpes y los Pirineos. La de verano va de marzo a octubre, en la Costa Azul, la Costa Atlántica y Córcega. Desde el 1 de diciembre de 2026 el SMIC es de €12,51 la hora bruto, unos €1.502 netos al mes por 35 horas, y en hospitalidad lo normal son 39 a 43 horas con horas extra pagadas. Muchos contratos incluyen alojamiento y comida. Para postular necesitás poder trabajar en Francia: pasaporte de la Unión Europea, titre de séjour o visa Working Holiday aprobada o en trámite avanzado.</p>`;
 
 // /ofertas/
 const recientes = ofertas.slice(0, 48);
@@ -82,7 +84,7 @@ const totalNote = ofertas.length;
 // /ofertas/con-alojamiento/
 listado({ path: "/ofertas/con-alojamiento/", h1: "Ofertas de trabajo en Francia con alojamiento incluido", lead: `${conAloj.length} ofertas de temporada en Francia donde el empleador incluye alojamiento. Es la forma de ahorrar casi todo tu sueldo neto durante la temporada.`, lista: conAloj, act: "aloj", crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], ["Con alojamiento", ""]], title: "Trabajo en Francia con alojamiento incluido · Ofertas · Saison", desc: `${conAloj.length} ofertas de trabajo de temporada en Francia con alojamiento incluido en hotelería y restauración. Mirá las ofertas y postulá gratis.`, texto: TEXTO_BASE });
 // regiones
-const REG_TXT = { "Alpes / Saboya": "La zona de esquí: temporada de invierno de diciembre a abril.", "Pirineos": "Estaciones de esquí del sur: temporada de invierno de diciembre a abril.", "Costa Azul": "Temporada de verano, de abril a octubre.", "Córcega": "Temporada de verano, de abril a octubre.", "Costa Atlántica": "Temporada de verano, de abril a octubre." };
+const REG_TXT = { "Alpes / Saboya": "La zona de esquí: temporada de invierno de diciembre a abril.", "Pirineos": "Estaciones de esquí del sur: temporada de invierno de diciembre a abril.", "Costa Azul": "Temporada de verano, de marzo a octubre.", "Córcega": "Temporada de verano, de marzo a octubre.", "Costa Atlántica": "Temporada de verano, de marzo a octubre." };
 for (const r of regPag) {
   const nAloj = r.lista.filter((o) => o.alojamiento).length;
   listado({ path: `/ofertas/region/${r.slug}/`, h1: `Trabajo de temporada en ${r.nombre}`, lead: `${r.lista.length} ofertas de hotelería y restauración en ${esc(r.nombre)}, ${nAloj} con alojamiento incluido. ${REG_TXT[r.nombre] || ""}`, lista: r.lista, act: "r-" + r.slug, crumbs: [["Inicio", "/"], ["Ofertas", "/ofertas/"], [r.nombre, ""]], title: `Trabajo de temporada en ${r.nombre} · Ofertas con alojamiento · Saison`, desc: `${r.lista.length} ofertas de trabajo de temporada en ${r.nombre} (Francia) en hotelería y restauración, ${nAloj} con alojamiento incluido. Postulá gratis en Saison.`, texto: TEXTO_BASE });
@@ -127,7 +129,7 @@ for (const o of ofertas) {
   const bs = esEstimado(o.salario) ? null : baseSalary(o.salario); if (bs) jp.baseSalary = bs; // una estimacion nuestra no va como baseSalary del empleador
   const body = `<main class="of-wrap of-det"><div class="of-crumb"><a href="/">Inicio</a> / <a href="/ofertas/">Ofertas</a> / ${regiones[o.region]?.length >= MIN_PAGINA && o.region !== "Otras" ? `<a href="/ofertas/region/${slug(o.region)}/">${esc(o.region)}</a> / ` : ""}${esc(o.titulo)}</div>
 <div class="det-grid"><div><h1>${esc(o.titulo)} en ${esc(o.localidad)}</h1><p class="of-lead">${esc(o.tipo_establecimiento || "Establecimiento")} · ${lugar(o)}</p>
-<dl class="facts">${fila("Alojamiento", aloj)}${fila("Contrato", limpio(o.contrato) && esc(o.contrato))}${fila("Salario", limpio(o.salario) && esc(salarioTxt(o.salario)))}${fila("Horario", limpio(o.horario) && esc(o.horario))}${fila("Temporada", limpio(o.temporada) && esc(o.temporada))}${fila("Publicada", f.split("-").reverse().join("/"))}</dl>
+<dl class="facts">${fila("Alojamiento", aloj)}${fila("Contrato", limpio(o.contrato) && esc(o.contrato))}${fila("Salario", limpio(o.salario) && salarioHtml(o.salario))}${fila("Horario", limpio(o.horario) && esc(o.horario))}${fila("Temporada", limpio(o.temporada) && esc(o.temporada))}${fila("Publicada", f.split("-").reverse().join("/"))}</dl>
 <h2>Sobre la oferta</h2><p class="det-desc">${esc(desc || `${o.tipo_establecimiento || "Establecimiento"} en ${o.localidad} busca ${o.titulo.toLowerCase()}. Los detalles se muestran al postular.`)}</p>
 ${esEstimado(o.salario)
     ? `<h2>Salario estimado por Saison</h2><p class="det-desc">${esc(o.salario)}. El empleador no declaró el salario de esta oferta: es una estimación de Saison según las horas y el convenio de hotelería y restauración, no un dato del empleador. Confirmalo con el empleador antes de aceptar.</p>`
