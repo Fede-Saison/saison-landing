@@ -36,3 +36,5 @@
 .sim{width:100%;border-collapse:collapse;margin:14px 0 8px;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:15px}
 .sim th,.sim td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--border)}.sim th{font-size:12.5px;color:var(--muted);font-weight:600}.sim tr:last-child td{border-bottom:none}
 .sim-n{font-size:13px;color:var(--muted);line-height:1.5;max-width:60ch}
+
+.est{display:inline-block;margin-left:6px;vertical-align:middle;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(11,20,38,.5);border:1px solid rgba(11,20,38,.22);border-radius:999px;padding:1px 7px;line-height:1.5;white-space:nowrap}
