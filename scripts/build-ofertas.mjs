@@ -4,7 +4,8 @@
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { esc, SITE } from "../profesores/render.mjs";
 import { ogOferta } from "./og-oferta.mjs";
-import { ogListado } from "./og-listado.mjs";
+import { ogListado, redondear } from "./og-listado.mjs";
+import { leerOfertas } from "./leer-ofertas.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const APP = "https://app.saisonfr.com";
@@ -19,9 +20,8 @@ if (!URL_ || !ANON) { console.log("Ofertas: sin credenciales, no se generan pagi
 let ofertas = [];
 if (process.env.FIXTURE) ofertas = JSON.parse(readFileSync(process.env.FIXTURE, "utf8"));
 else {
-  const r = await fetch(`${URL_}/rest/v1/ofertas_publicas?select=${COLS}&order=fecha_publicacion.desc.nullslast,created_at.desc&limit=2000`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
-  if (!r.ok) { console.error("Ofertas: no pude leer la vista (HTTP " + r.status + "). No se generan paginas."); process.exit(0); }
-  ofertas = await r.json();
+  try { ofertas = await leerOfertas(URL_, ANON, COLS); }
+  catch (e) { console.error("Ofertas: no pude leer la vista (" + e.message + "). No se generan paginas."); process.exit(0); }
 }
 if (!ofertas.length) { console.log("Ofertas: vista vacia, no se generan paginas."); process.exit(0); }
 
@@ -82,7 +82,7 @@ const TEXTO_BASE = `<h2>Cómo funciona el trabajo de temporada en Francia</h2><p
 // El nombre lleva las cifras: asi WhatsApp y Facebook no se quedan con la imagen vieja en cache.
 let ogOfertas;
 try {
-  const nombre = `og/ofertas/listado-${ofertas.length}-${conAloj.length}.png`;
+  const nombre = `og/ofertas/listado-${redondear(ofertas.length)}-${redondear(conAloj.length)}.png`;
   mkdirSync("og/ofertas", { recursive: true });
   writeFileSync(nombre, await ogListado({ total: ofertas.length, conAlojamiento: conAloj.length }));
   ogOfertas = `${SITE}/${nombre}`;

@@ -3,6 +3,7 @@
 // FIXTURE=ruta.json permite probar sin red. Se corre en el build de Vercel despues de build-ofertas.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
 import { esc } from "../profesores/render.mjs";
+import { leerOfertas } from "./leer-ofertas.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const COLS = "id,titulo,region,localidad,puesto,alojamiento,fecha_publicacion,created_at";
@@ -37,8 +38,8 @@ html = reemplazar(html, "FAQLD", `<script type="application/ld+json">${JSON.stri
 let ofertas = null;
 if (process.env.FIXTURE) ofertas = JSON.parse(readFileSync(process.env.FIXTURE, "utf8"));
 else if (URL_ && ANON) {
-  const r = await fetch(`${URL_}/rest/v1/ofertas_publicas?select=${COLS}&order=fecha_publicacion.desc.nullslast,created_at.desc&limit=2000`, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
-  if (r.ok) ofertas = await r.json(); else console.error("Home: no pude leer ofertas_publicas (HTTP " + r.status + "); queda el bloque anterior.");
+  try { ofertas = await leerOfertas(URL_, ANON, COLS); }
+  catch (e) { console.error("Home: no pude leer ofertas_publicas (" + e.message + "); queda el bloque anterior."); }
 }
 
 if (ofertas && ofertas.length) {

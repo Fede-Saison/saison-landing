@@ -12,6 +12,10 @@ const h = (style, children, type = "div", extra = {}) => ({ type, props: { style
 const logo = (c) => h({ alignItems: "center", gap: 14 }, [
   h({ width: 47, height: 47, flexWrap: "wrap", gap: 5 }, [1,.6,.35,.15].map(o => h({ width: 21, height: 21, borderRadius: 3, background: c, opacity: o }, ""))),
   h({ fontFamily: "B", fontSize: 44, color: c, letterSpacing: -1 }, "Saison")]);
+// La cifra se redondea hacia abajo de a 50: sigue siendo cierta aunque las ofertas fluctuen entre deploys.
+export const redondear = (n) => (n < 100 ? n : Math.floor(n / 50) * 50);
+const cifra = (n) => (n < 100 ? "" : "+") + redondear(n).toLocaleString("de-DE");
+
 export async function ogListado({ total, conAlojamiento }) {
 const card = (t, lugar, x, op) => h({ width: 500, marginLeft: x, opacity: op, background: "#FFFFFF", borderRadius: 5, padding: "24px 30px", flexDirection: "column", gap: 14 }, [
   h({ fontFamily: "B", fontSize: 36, color: C.night, letterSpacing: -.5 }, t),
@@ -23,9 +27,9 @@ const tree = h({ width: 1200, height: 630, background: C.night }, [
   h({ width: 590, height: 630, flexDirection: "column", justifyContent: "space-between", padding: "54px 0 54px 60px" }, [
     logo(C.bone),
     h({ flexDirection: "column" }, [
-      h({ fontFamily: "B", fontSize: total > 999 ? 180 : 220, lineHeight: .9, letterSpacing: total > 999 ? -7 : -10, color: C.bone }, total.toLocaleString("de-DE")),
+      h({ fontFamily: "B", fontSize: total > 999 ? 160 : 190, lineHeight: .9, letterSpacing: total > 999 ? -7 : -10, color: C.bone }, cifra(total)),
       h({ fontFamily: "B", fontSize: 62, lineHeight: 1.05, letterSpacing: -2, color: C.bone, marginTop: 8 }, "ofertas en Francia"),
-      h({ fontFamily: "H", fontSize: 36, color: "#8FA5FF", marginTop: 16 }, `${conAlojamiento.toLocaleString("de-DE")} con alojamiento incluido`),
+      h({ fontFamily: "H", fontSize: 36, color: "#8FA5FF", marginTop: 16 }, `${cifra(conAlojamiento)} con alojamiento incluido`),
     ]),
     h({ alignSelf: "flex-start", fontFamily: "H", fontSize: 30, color: "#fff", background: C.cob, padding: "16px 30px", borderRadius: 5 }, "Ver ofertas"),
   ]),
