@@ -71,8 +71,8 @@ const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "Breadc
 const listLd = (nombre, lista) => ({ "@context": "https://schema.org", "@type": "ItemList", name: nombre, itemListElement: lista.slice(0, 50).map((o, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + o.url })) });
 
 function listado({ path, h1, lead, texto = "", lista, act, title, desc, crumbs, image }) {
-  const vis = lista.slice(0, MAX_LISTA);
-  const body = `<main class="of-wrap"><div class="of-crumb">${crumbs.map(([n, u]) => (u ? `<a href="${u}">${esc(n)}</a>` : esc(n))).join(" / ")}</div><h1>${esc(h1)}</h1><p class="of-lead">${lead}</p>${chipsNav(act)}<div class="of-bar">${TOG}<span class="count" id="of-count" data-total="${vis.length}">${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"}${lista.length > vis.length ? ` · mostrando las ${vis.length} más recientes` : ""}</span></div><div class="of-list" id="of-list">${vis.map(card).join("")}</div>${CTA}${texto ? `<section class="of-texto">${texto}</section>` : ""}</main>`;
+  const vis = lista; // todas van en el HTML (rastreables); las pasadas de MAX_LISTA arrancan ocultas y se muestran con "Ver más"
+  const body = `<main class="of-wrap"><div class="of-crumb">${crumbs.map(([n, u]) => (u ? `<a href="${u}">${esc(n)}</a>` : esc(n))).join(" / ")}</div><h1>${esc(h1)}</h1><p class="of-lead">${lead}</p>${chipsNav(act)}<div class="of-bar">${TOG}<span class="count" id="of-count" data-total="${vis.length}">${lista.length} ${lista.length === 1 ? "oferta" : "ofertas"}</span></div><div class="of-list" id="of-list" data-page="${MAX_LISTA}">${vis.map((o, i) => (i < MAX_LISTA ? card(o) : card(o).replace("<a class=\"ocard\"", "<a hidden class=\"ocard\""))).join("")}</div>${lista.length > MAX_LISTA ? `<div class="of-mas"><button type="button" id="of-mas">Ver más ofertas</button></div>` : ""}${CTA}${texto ? `<section class="of-texto">${texto}</section>` : ""}</main>`;
   w(path.slice(1) + "index.html", pagina({ title, desc, path, body, image, ld: [listLd(h1, vis), crumbLd(crumbs.map(([n, u]) => [n, u || path]))] }));
 }
 
