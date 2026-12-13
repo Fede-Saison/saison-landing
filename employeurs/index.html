@@ -191,6 +191,11 @@ input::placeholder,textarea::placeholder{color:rgba(245,243,236,.4)}
 .hp{position:absolute;left:-9999px}
 .publier .btn-primary{justify-self:start;padding:15px 30px}
 .pub-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px}
+.surmesure{margin-top:32px;padding:22px 24px;border:1px solid rgba(245,243,236,.22);border-radius:14px;max-width:380px}
+.surmesure h3{margin:0 0 8px;font-size:18px;line-height:1.25;color:var(--bone)}
+.surmesure p{margin:0 0 16px;font-size:15px;line-height:1.55;color:rgba(245,243,236,.72)}
+.surmesure .btn-ghost-sm{display:inline-block;padding:11px 22px;border:1px solid var(--bone);border-radius:999px;color:var(--bone);text-decoration:none;font-weight:600;font-size:15px}
+.surmesure .btn-ghost-sm:hover{background:var(--bone);color:var(--night)}
 @media(max-width:860px){.pub-grid{grid-template-columns:1fr;gap:28px}.row2{grid-template-columns:1fr}}
 
 footer{padding:32px 0;font-size:14px;color:var(--soft)}
@@ -314,6 +319,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <h2>Publiez votre offre.</h2>
     <p>Deux minutes, sans compte. Nous revenons vers vous par e-mail, avec votre offre en ligne.</p>
+    <aside class="surmesure" aria-labelledby="sm-t">
+      <h3 id="sm-t">Plusieurs postes ? Un besoin particulier ?</h3>
+      <p>Équipe complète pour la saison, plusieurs profils différents, recrutement urgent : écrivez-nous en quelques lignes, nous étudions votre besoin et vous répondons personnellement.</p>
+      <a class="btn btn-ghost-sm" href="mailto:contact@saisonfr.com?subject=Recrutement%20sur%20mesure&amp;body=Bonjour%2C%0D%0A%0D%0A%C3%89tablissement%20%3A%0D%0AVille%20%3A%0D%0APostes%20recherch%C3%A9s%20(et%20nombre)%20%3A%0D%0AP%C3%A9riode%20%3A%0D%0A%0D%0AMon%20besoin%20%3A%0D%0A">Nous écrire</a>
+    </aside>
   </div>
   <form class="form" id="form-offre" novalidate>
     <div class="hp" aria-hidden="true"><label>Ne pas remplir <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
@@ -328,9 +338,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><label for="nb_postes">Nombre de postes</label><input id="nb_postes" type="number" name="nb_postes" min="1" max="50" placeholder="1"></div>
     </div>
     <div class="row2">
-      <div><label for="poste">Poste à pourvoir</label><select id="poste" name="poste" required><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
-      <div><label for="periode">Période</label><input id="periode" type="text" name="periode" placeholder="Ex : avril → octobre"></div>
+      <div><label for="poste">Secteur</label><select id="poste" name="poste" required><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
+      <div><label for="poste_precis">Intitulé du poste</label><input id="poste_precis" type="text" name="poste_precis" list="postes-liste" maxlength="80" placeholder="Ex : Femme de chambre" autocomplete="off"><datalist id="postes-liste"></datalist></div>
     </div>
+    <div><label for="periode">Période</label><input id="periode" type="text" name="periode" placeholder="Ex : avril → octobre"></div>
     <div class="row2">
       <div><label for="logement">Logement</label><select id="logement" name="logement"><option value="">Choisir</option><option>Logement fourni</option><option>Pas de logement</option><option>À définir</option></select></div>
       <div><label for="francais">Niveau de français minimum</label><select id="francais" name="francais"><option value="">Choisir</option><option>Aucun</option><option>A1</option><option>A2</option><option>B1</option><option>B2 ou plus</option></select></div>
@@ -352,6 +363,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   var host=location.hostname, prod=/(^|\.)saisonfr\.com$/.test(host);
   var API=(prod?'https://bipboatssbxxneukqxdk':'https://fozojvdriqvpnoaoqarr')+'.supabase.co/functions/v1/publicar-oferta';
   var btn=document.getElementById('btn-offre'), msg=document.getElementById('msg-offre');
+  var SUG={'Plonge':['Plongeur','Plongeuse','Aide de cuisine'],'Housekeeping':['Femme de chambre','Valet de chambre','Équipier(ère) d\u2019étage','Gouvernante','Lingère'],'Commis de cuisine':['Commis de cuisine','Chef de partie','Second de cuisine','Pâtissier'],'Commis de salle / serveur':['Serveur(se)','Commis de salle','Chef de rang','Barman / serveur'],'Polyvalent':['Employé(e) polyvalent(e)','Équipier(ère) polyvalent(e)','Agent d\u2019entretien'],'Runner':['Runner'],'Bar':['Barman','Barmaid','Commis de bar'],'Réception':['Réceptionniste','Night auditor','Bagagiste / voiturier'],'Autre':[]};
+  var selP=document.getElementById('poste'), dl=document.getElementById('postes-liste');
+  function sug(){dl.innerHTML=''; (SUG[selP.value]||[]).forEach(function(t){var o=document.createElement('option'); o.value=t; dl.appendChild(o);});}
+  selP.addEventListener('change',sug); sug();
   f.addEventListener('submit',function(e){
     e.preventDefault();
     if(!f.checkValidity()){f.reportValidity();return;}
