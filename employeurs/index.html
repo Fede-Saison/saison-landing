@@ -327,23 +327,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
   <form class="form" id="form-offre" novalidate>
     <div class="hp" aria-hidden="true"><label>Ne pas remplir <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
-    <div><label for="etablissement">Nom de l'établissement</label><input id="etablissement" type="text" name="etablissement" required autocomplete="organization"></div>
+    <div><label for="etablissement">Nom de l'établissement *</label><input id="etablissement" type="text" name="etablissement" required autocomplete="organization"></div>
     <div class="row2">
-      <div><label for="prenom">Prénom</label><input id="prenom" type="text" name="prenom" required autocomplete="given-name"></div>
-      <div><label for="nom">Nom</label><input id="nom" type="text" name="nom" required autocomplete="family-name"></div>
+      <div><label for="prenom">Prénom</label><input id="prenom" type="text" name="prenom" autocomplete="given-name"></div>
+      <div><label for="nom">Nom</label><input id="nom" type="text" name="nom" autocomplete="family-name"></div>
     </div>
-    <div><label for="email">E-mail professionnel</label><input id="email" type="email" name="email" required autocomplete="email" placeholder="contact@votrehotel.fr"></div>
+    <div><label for="email">E-mail professionnel *</label><input id="email" type="email" name="email" required autocomplete="email" placeholder="contact@votrehotel.fr"></div>
     <div class="row2">
-      <div><label for="localidad">Ville</label><input id="localidad" type="text" name="localidad" required placeholder="Ex : Saint-Tropez"></div>
+      <div><label for="localidad">Ville (lieu de travail) *</label><input id="localidad" type="text" name="localidad" required placeholder="Ex : Saint-Tropez"></div>
       <div><label for="nb_postes">Nombre de postes</label><input id="nb_postes" type="number" name="nb_postes" min="1" max="50" placeholder="1"></div>
     </div>
     <div class="row2">
-      <div><label for="poste">Secteur</label><select id="poste" name="poste" required><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
-      <div><label for="poste_precis">Intitulé du poste</label><input id="poste_precis" type="text" name="poste_precis" list="postes-liste" maxlength="80" placeholder="Ex : Femme de chambre" autocomplete="off"><datalist id="postes-liste"></datalist></div>
+      <div><label for="poste">Secteur</label><select id="poste" name="poste"><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
+      <div><label for="poste_precis">Intitulé du poste *</label><input id="poste_precis" type="text" name="poste_precis" required list="postes-liste" maxlength="80" placeholder="Ex : Femme de chambre" autocomplete="off"><datalist id="postes-liste"></datalist></div>
     </div>
     <div class="row2">
       <div><label for="periode">Période</label><input id="periode" type="text" name="periode" placeholder="Ex : avril → octobre"></div>
-      <div><label for="contrato">Type de contrat</label><select id="contrato" name="contrato"><option value="">Choisir</option><option>CDD saisonnier</option><option>CDD</option><option>CDI</option><option>Autre</option></select></div>
+      <div><label for="contrato">Type de contrat *</label><select id="contrato" name="contrato" required><option value="">Choisir</option><option>CDD saisonnier</option><option>CDD</option><option>CDI</option><option>Autre</option></select></div>
     </div>
     <div class="row2">
       <div><label for="horas_semana">Heures par semaine</label><input id="horas_semana" type="number" name="horas_semana" min="1" max="60" placeholder="Ex : 39"></div>
@@ -355,6 +355,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div><label for="url_annonce">Lien de votre annonce (facultatif)</label><input id="url_annonce" type="url" name="url_annonce" placeholder="https://"></div>
     <div><label for="message">Précisions (facultatif)</label><textarea id="message" name="message" placeholder="Horaires, équipe, conditions…"></textarea></div>
+    <p class="fine" style="color:rgba(245,243,236,.55);margin:0">* Champs obligatoires. Plus vous précisez, mieux nous présentons votre offre.</p>
     <button class="btn btn-primary" type="submit" id="btn-offre">Publier mon offre</button>
     <p id="msg-offre" role="status" aria-live="polite" style="min-height:1.5em;font-size:15px"></p>
     <p class="fine" style="color:rgba(245,243,236,.55)">Vos données servent uniquement à publier votre offre et à vous répondre. <a href="/privacidad.html">Politique de confidentialité</a>.</p>
