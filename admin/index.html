@@ -147,9 +147,26 @@ function abrirFact(id){
     else{h+='<p class="m"><b>'+esc(ESTF[f.estado]||f.estado)+'</b></p>';
       if(f.razon_social)h+='<p class="m">'+esc(f.razon_social)+' · SIREN '+esc(f.siren)+'<br>'+esc(f.direccion)+', '+esc(f.codigo_postal)+' '+esc(f.ciudad)+'<br>Factura a: '+esc(f.email_facturacion)+'</p>'}
     var puedePedir=!f||f.estado==='datos_pedidos'||f.estado==='datos_recibidos';
-    h+='<div class="b"><button class="no" id="mc">Cerrar</button>'+(puedePedir?'<button class="ok" id="mp">'+(f?'Volver a pedir los datos':'Pedir datos de facturación')+'</button>':'')+'</div>';
+    var puedeFact=f&&f.estado==='datos_recibidos';
+    if(f&&f.numero_factura)h+='<p class="m">Factura '+esc(f.numero_factura)+(f.pagada_en?' · pagada el '+esc(String(f.pagada_en).slice(0,10)):' · enviada el '+esc(String(f.enviada_en||'').slice(0,10)))+(f.stripe_invoice_url?' · <a href="'+esc(f.stripe_invoice_url)+'" target="_blank" rel="noopener">ver en Stripe</a>':'')+'</p>';
+    if(puedeFact&&m.bloqueo)h+='<p class="m" style="color:#7a5a00">'+esc(m.bloqueo)+'</p>';
+    h+='<div class="b"><button class="no" id="mc">Cerrar</button>'+(puedePedir?'<button class="no" id="mp">'+(f?'Volver a pedir los datos':'Pedir datos de facturación')+'</button>':'')+(puedeFact?'<button class="ok" id="mf"'+(m.bloqueo?' disabled':'')+'>Crear y enviar factura</button>':'')+'</div>';
     $('md').innerHTML=h;$('mo').hidden=false;$('mc').onclick=cerrarModal;
-    if(puedePedir)$('mp').onclick=function(){previewFact(id)}
+    if(puedePedir)$('mp').onclick=function(){previewFact(id)};
+    if(puedeFact&&!m.bloqueo)$('mf').onclick=function(){previewFactura(id)}
+  }).catch(function(e){alert(e.message)})
+}
+function previewFactura(id){
+  reqF({id:id,accion:'facturar'}).then(function(m){
+    $('md').innerHTML='<h2>Crear y enviar factura</h2><p class="m"><b>'+esc(m.cliente)+'</b><br>'+esc(m.direccion)+'<br>'+esc(m.descripcion)+' · <b>'+esc((m.importe_cents/100).toLocaleString('es-ES'))+' €</b> (TVA non applicable, art. 293 B)</p>'
+      +'<p class="m">Para: '+esc(m.para)+'<br>Asunto: '+esc(m.asunto)+'</p>'
+      +'<div style="border:1px solid #e6e2d6;border-radius:8px;padding:4px 8px;background:#fff">'+m.html+'</div>'
+      +'<p class="m">Al enviar se crea la factura en Stripe y el empleador recibe este mail con el enlace de pago.</p>'
+      +'<div class="b"><button class="no" id="mc">Cancelar</button><button class="ok" id="mg">Crear y enviar</button></div><p id="me" style="color:#b00020;font-size:14px"></p>';
+    $('mc').onclick=cerrarModal;
+    $('mg').onclick=function(){$('mg').disabled=true;$('mg').textContent='Creando…';
+      reqF({id:id,accion:'facturar',enviar:true}).then(function(r){if(r.aviso)alert(r.aviso);cerrarModal();cargar()})
+       .catch(function(e){$('me').textContent=e.message;$('mg').disabled=false;$('mg').textContent='Crear y enviar'})}
   }).catch(function(e){alert(e.message)})
 }
 function previewFact(id){
