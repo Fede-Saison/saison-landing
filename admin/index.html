@@ -73,12 +73,12 @@ function avisos(ch){var b=(ch&&ch.banderas)||[];if(!b.length)return '';return '<
 function pintarCola(j){
   if(!j.items.length){$('l').innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
   $('l').innerHTML=j.items.map(function(p){var o=p.oferta||{},crudo=p.estado==='pendiente';
-    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+'</h2>'
+    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+'</h2>'
     +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+(crudo?' · <b>Sin procesar (falta traducir y armar el borrador)</b>':'')+'</p>'
     +avisos(p.chequeo)
     +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
     +f('Descripción (ES)',o.descripcion_es)
-    +'<div class="d">'+f('Lo que cargó el empleador',[p.poste,p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
+    +'<div class="d">'+f('Lo que cargó el empleador',[(p.poste_precis&&p.poste_precis!==p.poste?p.poste_precis+' ('+p.poste+')':p.poste),p.contrato,p.horas_semana?p.horas_semana+' h/sem':'',p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
     +'<input placeholder="Motivo si rechazás (opcional)">'
     +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
 }
