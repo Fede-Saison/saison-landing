@@ -341,15 +341,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><label for="poste">Secteur</label><select id="poste" name="poste" required><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
       <div><label for="poste_precis">Intitulé du poste</label><input id="poste_precis" type="text" name="poste_precis" list="postes-liste" maxlength="80" placeholder="Ex : Femme de chambre" autocomplete="off"><datalist id="postes-liste"></datalist></div>
     </div>
-    <div><label for="periode">Période</label><input id="periode" type="text" name="periode" placeholder="Ex : avril → octobre"></div>
     <div class="row2">
+      <div><label for="periode">Période</label><input id="periode" type="text" name="periode" placeholder="Ex : avril → octobre"></div>
+      <div><label for="contrato">Type de contrat</label><select id="contrato" name="contrato"><option value="">Choisir</option><option>CDD saisonnier</option><option>CDD</option><option>CDI</option><option>Autre</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label for="horas_semana">Heures par semaine</label><input id="horas_semana" type="number" name="horas_semana" min="1" max="60" placeholder="Ex : 39"></div>
       <div><label for="logement">Logement</label><select id="logement" name="logement"><option value="">Choisir</option><option>Logement fourni</option><option>Pas de logement</option><option>À définir</option></select></div>
-      <div><label for="francais">Niveau de français minimum</label><select id="francais" name="francais"><option value="">Choisir</option><option>Aucun</option><option>A1</option><option>A2</option><option>B1</option><option>B2 ou plus</option></select></div>
     </div>
     <div class="row2">
+      <div><label for="francais">Niveau de français minimum</label><select id="francais" name="francais"><option value="">Choisir</option><option>Aucun</option><option>A1</option><option>A2</option><option>B1</option><option>B2 ou plus</option></select></div>
       <div><label for="salaire">Salaire proposé (facultatif)</label><input id="salaire" type="text" name="salaire" placeholder="Ex : 2 100 € brut"></div>
-      <div><label for="url_annonce">Lien de votre annonce (facultatif)</label><input id="url_annonce" type="url" name="url_annonce" placeholder="https://"></div>
     </div>
+    <div><label for="url_annonce">Lien de votre annonce (facultatif)</label><input id="url_annonce" type="url" name="url_annonce" placeholder="https://"></div>
     <div><label for="message">Précisions (facultatif)</label><textarea id="message" name="message" placeholder="Horaires, équipe, conditions…"></textarea></div>
     <button class="btn btn-primary" type="submit" id="btn-offre">Publier mon offre</button>
     <p id="msg-offre" role="status" aria-live="polite" style="min-height:1.5em;font-size:15px"></p>
