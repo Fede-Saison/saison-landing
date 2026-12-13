@@ -80,7 +80,7 @@ function pintarCola(j){
     +f('Descripción (ES)',o.descripcion_es)
     +'<div class="d">'+f('Lo que cargó el empleador',[p.poste,p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
     +'<input placeholder="Motivo si rechazás (opcional)">'
-    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
+    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
 }
 function pintarPublicadas(j){
   $('s').textContent=j.activas+' ofertas activas · se muestran las últimas '+j.items.length;
@@ -133,6 +133,22 @@ document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-edit]');if(t){abrirEditor(t.dataset.edit);return}
   if(ev.target.id==='mo')cerrarModal();
   var b=ev.target.closest('button[data-a="editar"]');if(b){ev.stopPropagation();abrirEditor(b.dataset.oid)}
+},true);
+
+function abrirPedido(id){
+  req({method:'POST',body:JSON.stringify({id:id,accion:'pedir_datos'})}).then(function(m){
+    var ya=m.ya_pedido?'<p class="m" style="color:#7a5a00">Ya se lo pediste el '+esc(String(m.ya_pedido).slice(0,10))+'. Si lo enviás de nuevo, sale otro mail.</p>':'';
+    $('md').innerHTML='<h2>Pedir datos al empleador</h2><p class="m">Para: '+esc(m.para)+'<br>Asunto: '+esc(m.asunto)+'</p>'+ya
+      +'<div style="border:1px solid #e6e2d6;border-radius:8px;padding:4px 8px;background:#fff">'+m.html+'</div>'
+      +'<div class="b"><button class="no" id="mc">Cancelar</button><button class="ok" id="mg">Enviar este mail</button></div><p id="me" style="color:#b00020;font-size:14px"></p>';
+    $('mo').hidden=false;$('mc').onclick=cerrarModal;
+    $('mg').onclick=function(){$('mg').disabled=true;$('mg').textContent='Enviando…';
+      req({method:'POST',body:JSON.stringify({id:id,accion:'pedir_datos',enviar:true,reenviar:!!m.ya_pedido})}).then(function(){cerrarModal();cargar()})
+       .catch(function(e){$('me').textContent=e.message;$('mg').disabled=false;$('mg').textContent='Enviar este mail'})}
+  }).catch(function(e){alert(e.message)})
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-a="pedir"]');if(b){ev.stopPropagation();abrirPedido(b.dataset.pid)}
 },true);
 cargar();
 </script></body></html>
