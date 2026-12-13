@@ -73,7 +73,7 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://images.unsplash.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -301,6 +301,35 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
 .flow{grid-template-columns:1.05fr auto 1fr}
 @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center;margin:4px 0}.arrow::before{display:none}.hero h1{font-size:clamp(44px,13vw,70px)}}
 </style>
+
+<style>
+/* ---- Photos et équipe ---- */
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.photo{margin:0;border-radius:22px;overflow:hidden;box-shadow:0 22px 50px rgba(11,20,38,.22);background:rgba(11,20,38,.08);transform:rotate(1.2deg);transition:transform .4s}
+.photo:hover{transform:rotate(0) scale(1.015)}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.statement .photo{transform:rotate(2deg);box-shadow:0 26px 60px rgba(0,0,0,.28)}
+.facts .photo{margin-bottom:8px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duo .photo:nth-child(1){transform:rotate(-1.5deg) translateY(10px)}.duo .photo:nth-child(2){transform:rotate(1.5deg) translateY(-10px)}
+.duo .photo:hover{transform:rotate(0)}
+.checks{list-style:none;display:grid;gap:14px;margin-top:26px}
+.checks li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 52px;position:relative;font-size:17px;line-height:1.4;transition:transform .2s,box-shadow .2s}
+.checks li:hover{transform:translateX(6px);box-shadow:0 10px 26px rgba(11,20,38,.08)}
+.checks li::before{content:"";position:absolute;left:18px;top:50%;width:18px;height:10px;margin-top:-8px;border-left:3px solid var(--cobalt);border-bottom:3px solid var(--cobalt);transform:rotate(-45deg)}
+.checks b{color:var(--cobalt)}
+#equipe{background:var(--bone)}
+@media(max-width:860px){.split{grid-template-columns:1fr;gap:32px}.statement .photo{transform:none}}
+
+/* Recuadre « Plusieurs postes ? » : bloc cobalt qui ressort sur le bleu nuit */
+.surmesure{background:var(--cobalt);border:0;color:#fff;max-width:420px;position:relative;overflow:hidden;box-shadow:0 18px 44px rgba(10,58,242,.5)}
+.surmesure::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12)}
+.surmesure h3{color:#fff;font-size:21px}
+.surmesure p{color:rgba(255,255,255,.9)}
+.surmesure .btn-ghost-sm{background:var(--bone);border-color:var(--bone);color:var(--cobalt);position:relative;z-index:1;transition:transform .18s}
+.surmesure .btn-ghost-sm:hover{background:#fff;color:var(--cobalt);transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.photo,.photo:hover,.duo .photo{transform:none!important}}
+</style>
 </head>
 <body>
 <nav aria-label="Navigation principale"><div class="wrap">
@@ -355,10 +384,13 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
   <div class="stat rv"><b data-count="3">3</b><span>profils dans votre shortlist Sélection</span></div>
 </div></section>
 
-<section id="probleme" class="statement"><div class="wrap rv">
-  <p class="kicker">Le vrai problème</p>
-  <h2>Pendant la saison, vous n'avez pas le temps de lire <em>200 CV</em>.</h2>
-  <p>Service, cuisine, étages : vous êtes déjà à fond. Les candidatures s'accumulent, la moitié sont incomplètes, et les bons profils attendent sans réponse pendant que d'autres établissements les appellent. Saison s'occupe de cette partie, pour que vous ne gardiez que la décision.</p>
+<section id="probleme" class="statement"><div class="wrap rv split">
+  <div>
+    <p class="kicker">Le vrai problème</p>
+    <h2>Pendant la saison, vous n'avez pas le temps de lire <em>200 CV</em>.</h2>
+    <p>Service, cuisine, étages : vous êtes déjà à fond. Les candidatures s'accumulent, la moitié sont incomplètes, et les bons profils attendent sans réponse pendant que d'autres établissements les appellent. Saison s'occupe de cette partie, pour que vous ne gardiez que la décision.</p>
+  </div>
+  <figure class="photo"><img src="https://images.unsplash.com/photo-1775403834271-619d9a264f0e?auto=format&fit=crop&q=70&w=900" srcset="https://images.unsplash.com/photo-1775403834271-619d9a264f0e?auto=format&fit=crop&q=70&w=500 500w, https://images.unsplash.com/photo-1775403834271-619d9a264f0e?auto=format&fit=crop&q=70&w=800 800w, https://images.unsplash.com/photo-1775403834271-619d9a264f0e?auto=format&fit=crop&q=70&w=1200 1200w" sizes="(max-width:860px) 92vw, 480px" alt="Un chef prépare des assiettes dans une cuisine professionnelle en plein service" loading="lazy" decoding="async" style="aspect-ratio:4/5" onerror="this.closest('figure').style.display='none'"></figure>
 </div></section>
 
 <section id="comment"><div class="wrap">
@@ -400,15 +432,24 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
       <p class="fine">Saisons d'été et d'hiver : Côte d'Azur, Corse, Alpes et partout en France où il y a une saison.</p>
     </div>
     <div class="facts">
+      <figure class="photo"><img src="https://images.unsplash.com/photo-1764391807640-a04554cbb166?auto=format&fit=crop&q=70&w=900" srcset="https://images.unsplash.com/photo-1764391807640-a04554cbb166?auto=format&fit=crop&q=70&w=500 500w, https://images.unsplash.com/photo-1764391807640-a04554cbb166?auto=format&fit=crop&q=70&w=800 800w, https://images.unsplash.com/photo-1764391807640-a04554cbb166?auto=format&fit=crop&q=70&w=1200 1200w" sizes="(max-width:860px) 92vw, 480px" alt="Des clients déjeunent en terrasse dans un restaurant, servis par l'équipe de salle" loading="lazy" decoding="async" style="aspect-ratio:4/3" onerror="this.closest('figure').style.display='none'"></figure>
       <div><b>Plus de 1 000</b><span>candidats inscrits sur Saison</span></div>
     </div>
   </div>
   <p class="fine">Chiffre de décembre 2026. Les papiers sont déclarés par les candidats ; avec Sélection, nous les contrôlons en visio. Les profils restent anonymes jusqu'à ce que vous choisissiez un candidat.</p>
 </div></section>
 
-<section id="equipe"><div class="wrap rv">
-  <h2>Une équipe d'anciens saisonniers.</h2>
-  <p>Saison est portée par une équipe d'anciens saisonniers de l'hôtellerie de luxe, passés par la France, l'Italie, la Suisse et les États-Unis. Nous connaissons le rythme d'une saison, ce qu'un employeur attend d'un candidat et ce que cherche quelqu'un qui arrive de loin. Notre métier : vous épargner la lecture de centaines de candidatures, et répondre à ceux qui attendent.</p>
+<section id="equipe"><div class="wrap rv split">
+  <div>
+    <h2>Une équipe d'anciens saisonniers.</h2>
+    <ul class="checks">
+      <li><b>8 ans</b> d'expérience dans l'hôtellerie de luxe</li>
+      <li><b>10 saisons</b> en France, en Italie, en Suisse et aux États-Unis</li>
+      <li>Une <b>équipe multiculturelle</b>, qui a vécu et travaillé dans plusieurs pays</li>
+      <li>Nous travaillons en <b>plusieurs langues</b>, avec les candidats comme avec les employeurs</li>
+    </ul>
+  </div>
+  <div class="duo"><figure class="photo"><img src="https://images.unsplash.com/photo-1762113246607-4299ec3f3214?auto=format&fit=crop&q=70&w=900" srcset="https://images.unsplash.com/photo-1762113246607-4299ec3f3214?auto=format&fit=crop&q=70&w=500 500w, https://images.unsplash.com/photo-1762113246607-4299ec3f3214?auto=format&fit=crop&q=70&w=800 800w, https://images.unsplash.com/photo-1762113246607-4299ec3f3214?auto=format&fit=crop&q=70&w=1200 1200w" sizes="(max-width:860px) 92vw, 480px" alt="Une cuisinière au travail dans la cuisine d'un restaurant pendant le service" loading="lazy" decoding="async" style="aspect-ratio:3/4" onerror="this.closest('figure').style.display='none'"></figure><figure class="photo"><img src="https://images.unsplash.com/photo-1789758489734-acb071437efc?auto=format&fit=crop&q=70&w=900" srcset="https://images.unsplash.com/photo-1789758489734-acb071437efc?auto=format&fit=crop&q=70&w=500 500w, https://images.unsplash.com/photo-1789758489734-acb071437efc?auto=format&fit=crop&q=70&w=800 800w, https://images.unsplash.com/photo-1789758489734-acb071437efc?auto=format&fit=crop&q=70&w=1200 1200w" sizes="(max-width:860px) 92vw, 480px" alt="Un serveur verse du vin à une table sur une terrasse de restaurant" loading="lazy" decoding="async" style="aspect-ratio:3/4" onerror="this.closest('figure').style.display='none'"></figure></div>
 </div></section>
 
 <section id="faq"><div class="wrap">
