@@ -408,13 +408,13 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
   <div class="plans rv">
     <article class="plan"><h3>Publication</h3><p class="price">Gratuit</p><p class="per">par offre</p>
       <ul><li>Publication de votre offre</li><li>Candidatures reçues directement, gérées par vous</li></ul>
-      <a class="btn" href="#publier">Publier gratuitement</a></article>
+      <a class="btn" href="#publier" data-formule="publication">Publier gratuitement</a></article>
     <article class="plan hot"><span class="badge">Recommandé</span><h3>Tri</h3><p class="price">39 €</p><p class="per">par offre</p>
       <ul><li>Tout Publication, plus :</li><li>Lien de candidature à coller dans votre annonce Facebook</li><li>Lecture, notation et classement des candidatures</li><li>Retour aux candidats, après validation humaine</li></ul>
-      <a class="btn btn-primary" href="#publier">Commencer avec le Tri</a></article>
+      <a class="btn btn-primary" href="#publier" data-formule="tri">Commencer avec le Tri</a></article>
     <article class="plan"><h3>Sélection</h3><p class="price">149 €</p><p class="per">par offre</p>
       <ul><li>Tout Tri, plus :</li><li>Appel avec les finalistes</li><li>Papiers contrôlés en visio</li><li>Shortlist de 3 profils</li></ul>
-      <a class="btn" href="#publier">Commencer avec la Sélection</a></article>
+      <a class="btn" href="#publier" data-formule="selection">Commencer avec la Sélection</a></article>
   </div>
   <p class="fine">Prix par offre. TVA non applicable, art. 293 B du CGI.</p>
   <p class="fine">Saison ne vous prête pas de personnel : le contrat se signe directement entre vous et le candidat.</p>
@@ -484,6 +484,7 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
       <div><label for="nom">Nom</label><input id="nom" type="text" name="nom" autocomplete="family-name"></div>
     </div>
     <div><label for="email">E-mail professionnel *</label><input id="email" type="email" name="email" required autocomplete="email" placeholder="contact@votrehotel.fr"></div>
+    <div><label for="formule">Formule souhaitée</label><select id="formule" name="formule"><option value="publication">Publication (gratuit)</option><option value="tri">Tri (39 € par offre)</option><option value="selection">Sélection (149 € par offre)</option></select></div>
     <div class="row2">
       <div><label for="localidad">Ville (lieu de travail) *</label><input id="localidad" type="text" name="localidad" required placeholder="Ex : Saint-Tropez"></div>
       <div><label for="nb_postes">Nombre de postes</label><input id="nb_postes" type="number" name="nb_postes" min="1" max="50" placeholder="1"></div>
@@ -521,6 +522,8 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
   var API=(prod?'https://bipboatssbxxneukqxdk':'https://fozojvdriqvpnoaoqarr')+'.supabase.co/functions/v1/publicar-oferta';
   var btn=document.getElementById('btn-offre'), msg=document.getElementById('msg-offre');
   var SUG={'Cuisine':['Commis de cuisine','Cuisinier(ère)','Chef de partie','Second de cuisine','Pâtissier(ère)','Aide de cuisine'],'Salle':['Serveur(se)','Commis de salle','Chef de rang','Runner','Maître d\u2019hôtel'],'Bar':['Barman','Barmaid','Commis de bar'],'Housekeeping':['Femme de chambre','Valet de chambre','Équipier(ère) d\u2019étage','Gouvernante','Lingère'],'Plonge':['Plongeur(se)'],'Réception':['Réceptionniste','Night auditor','Bagagiste / voiturier'],'Polyvalent':['Employé(e) polyvalent(e)','Équipier(ère) polyvalent(e)','Agent d\u2019entretien'],'Autre':[]};
+  var selF=document.getElementById('formule');
+  [].forEach.call(document.querySelectorAll('[data-formule]'),function(a){a.addEventListener('click',function(){if(selF)selF.value=a.getAttribute('data-formule');});});
   var selP=document.getElementById('poste'), dl=document.getElementById('postes-liste');
   function sug(){dl.innerHTML=''; (SUG[selP.value]||[]).forEach(function(t){var o=document.createElement('option'); o.value=t; dl.appendChild(o);});}
   selP.addEventListener('change',sug); sug();
@@ -532,7 +535,7 @@ nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
       .then(function(x){
-        if(x.ok){f.reset(); msg.style.color='#9fb4ff'; msg.textContent='Merci, votre offre est bien reçue. Nous vous écrivons très vite par e-mail.';}
+        if(x.ok){var fo=d.formule; f.reset(); msg.style.color='#9fb4ff'; msg.textContent=(fo==='tri'||fo==='selection')?'Merci, votre demande est bien reçue. Nous vous écrivons très vite par e-mail pour confirmer l’option choisie.':'Merci, votre offre est bien reçue. Nous vous écrivons très vite par e-mail.';}
         else{msg.style.color='#ffb4a8'; msg.textContent=(x.j&&x.j.error)||'Une erreur est survenue. Écrivez-nous à contact@saisonfr.com.'; btn.disabled=false;}
       })
       .catch(function(){msg.style.color='#ffb4a8'; msg.textContent='Connexion impossible. Écrivez-nous à contact@saisonfr.com.'; btn.disabled=false;});

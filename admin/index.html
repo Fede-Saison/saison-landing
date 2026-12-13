@@ -70,10 +70,11 @@ function pedirCodigo(token,factor,alta){
 function f(k,v){return v?'<div class="k">'+k+'</div><p class="v">'+esc(v)+'</p>':''}
 function semaforo(ch){if(!ch)return '';var n=ch.nivel||'ok';return '<span class="sem '+n+'">'+({rojo:'Rojo',amarillo:'Amarillo',ok:'Sin avisos'}[n])+'</span>'}
 function avisos(ch){var b=(ch&&ch.banderas)||[];if(!b.length)return '';return '<ul class="av">'+b.map(function(x){return '<li class="'+esc(x.nivel)+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>'}
+function formuleTag(x){if(x!=='tri'&&x!=='selection')return '';return ' <span style="background:#0A3AF2;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;vertical-align:middle">'+(x==='tri'?'QUIERE TRI':'QUIERE SÉLECTION')+'</span>'}
 function pintarCola(j){
   if(!j.items.length){$('l').innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
   $('l').innerHTML=j.items.map(function(p){var o=p.oferta||{},crudo=p.estado==='pendiente';
-    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+'</h2>'
+    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+formuleTag(p.formule_souhaitee)+'</h2>'
     +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+(crudo?' · <b>Sin procesar (falta traducir y armar el borrador)</b>':'')+'</p>'
     +avisos(p.chequeo)
     +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
