@@ -193,7 +193,115 @@ input::placeholder,textarea::placeholder{color:rgba(245,243,236,.4)}
 footer{padding:32px 0;font-size:14px;color:var(--soft)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
-<meta property="og:site_name" content="Saison"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.saisonfr.com/og/paginas/default.png"></head>
+<meta property="og:site_name" content="Saison"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.saisonfr.com/og/paginas/default.png"><script>document.documentElement.className+=" js"</script>
+<style>
+/* ---- Couche visuelle : animations et relief (marque inchangée) ---- */
+:root{--glow:rgba(10,58,242,.14)}
+nav{transition:box-shadow .3s}nav.scrolled{box-shadow:0 6px 24px rgba(11,20,38,.08)}
+.btn{transition:transform .18s,box-shadow .18s,background .18s}
+.btn-primary{box-shadow:0 6px 18px rgba(10,58,242,.28)}
+.btn:hover{transform:translateY(-2px)}.btn-primary:hover{box-shadow:0 10px 26px rgba(10,58,242,.38)}
+.btn:active{transform:translateY(0)}
+
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(60% 55% at 85% 10%,var(--glow),transparent 70%),
+  radial-gradient(circle at 1px 1px,rgba(11,20,38,.09) 1px,transparent 1.6px) 0 0/22px 22px}
+.eyebrow{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin-bottom:22px;font-size:13px}
+.hero h1 span{overflow:hidden;padding-bottom:.06em}
+
+.mark{font-style:normal;position:relative;color:var(--cobalt);z-index:0}
+.mark::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.04em;height:.2em;background:rgba(10,58,242,.18);border-radius:6px;z-index:-1;transform-origin:left;transform:scaleX(0)}
+.trust{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:14px;color:var(--ink)}
+.trust li::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cobalt);margin-right:8px}
+
+.hero h1 span:nth-child(1){animation:up .8s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 span:nth-child(2){animation:up .8s .12s cubic-bezier(.2,.8,.2,1) both}
+.hero .eyebrow,.hero .lead,.hero-actions,.trust{animation:fade .7s .3s both}
+.hero .lead{animation-delay:.38s}.hero-actions{animation-delay:.46s}.trust{animation-delay:.54s}
+.mark::after{animation:draw .9s 1s cubic-bezier(.3,.7,.2,1) forwards}
+.inbox .mail{animation:drop .5s both}
+.inbox .mail:nth-child(1){animation-delay:.5s}.inbox .mail:nth-child(2){animation-delay:.62s}.inbox .mail:nth-child(3){animation-delay:.74s}
+.inbox .mail:nth-child(4){animation-delay:.86s}.inbox .mail:nth-child(5){animation-delay:.98s}.inbox .mail:nth-child(6){animation-delay:1.1s}.inbox .mail:nth-child(7){animation-delay:1.22s}
+.mail.new b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cobalt);margin-right:6px;animation:pulse 2s infinite}
+.arrow{animation:fade .5s 1.4s both}.arrow::before{content:"";position:absolute;left:0;top:-1px;width:12px;height:4px;border-radius:2px;background:var(--cobalt);animation:slide 1.6s 1.6s infinite}
+.pick{animation:pop .6s cubic-bezier(.2,1.2,.3,1) both,bob 5s 3s ease-in-out infinite;box-shadow:0 12px 28px rgba(10,58,242,.28)}
+.pick:nth-child(1){animation-delay:1.5s,3s}.pick:nth-child(2){animation-delay:1.7s,3.4s}.pick:nth-child(3){animation-delay:1.9s,3.8s}
+.inbox{box-shadow:0 8px 24px rgba(11,20,38,.07)}
+@keyframes up{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes draw{to{transform:scaleX(1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateX(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes slide{0%{left:0;opacity:0}20%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+
+.band{background:var(--cobalt);color:var(--bone);overflow:hidden;white-space:nowrap;padding:16px 0;border:0}
+.band .track{display:inline-flex;gap:0;animation:marq 38s linear infinite}
+.band span{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.02em;padding:0 26px;position:relative}
+.band span::after{content:"";position:absolute;right:-4px;top:50%;width:8px;height:8px;background:var(--bone);border-radius:2px;transform:translateY(-50%) rotate(45deg);opacity:.7}
+.band:hover .track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+.stats{background:var(--night);color:var(--bone);padding:56px 0;border:0}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.stat b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(40px,5.4vw,64px);letter-spacing:-.04em;line-height:1;color:#fff}
+.stat span{display:block;margin-top:8px;font-size:15px;color:rgba(245,243,236,.7);max-width:20ch}
+.stat{border-left:3px solid var(--cobalt);padding-left:18px}
+@media(max-width:760px){.stats .wrap{grid-template-columns:1fr 1fr}}
+
+.statement{background:var(--cobalt);color:var(--bone);border:0;position:relative;overflow:hidden}
+.statement::before{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.08)}
+.statement h2{max-width:20ch;color:#fff;font-size:clamp(34px,5.6vw,64px)}
+.statement em{font-style:normal;background:var(--bone);color:var(--cobalt);padding:0 .18em;border-radius:8px;white-space:nowrap}
+.statement p{color:rgba(245,243,236,.88);font-size:19px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:14px}
+
+.steps{gap:22px}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 26px;transition:transform .25s,box-shadow .25s;position:relative}
+.steps li:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(11,20,38,.1)}
+.steps li::before{font-size:64px;margin-bottom:10px;background:linear-gradient(135deg,var(--cobalt),#6f8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.steps li:not(:last-child)::after{content:"";position:absolute;right:-22px;top:50%;width:22px;height:2px;background:var(--cobalt);opacity:.35}
+@media(max-width:860px){.steps li::after{display:none}}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px 26px;display:flex;flex-direction:column;position:relative;transition:transform .25s,box-shadow .25s}
+.plan:hover{transform:translateY(-6px);box-shadow:0 20px 44px rgba(11,20,38,.12)}
+.plan h3{font-size:24px}.plan .price{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-.04em;line-height:1;margin-top:14px;color:var(--cobalt)}
+.plan .per{font-size:14px;color:var(--soft);margin:2px 0 18px}
+.plan ul{list-style:none;display:grid;gap:10px;margin-bottom:26px;flex:1}
+.plan li{padding-left:26px;position:relative;font-size:15.5px;line-height:1.45}
+.plan li::before{content:"";position:absolute;left:0;top:.35em;width:14px;height:8px;border-left:2.5px solid var(--cobalt);border-bottom:2.5px solid var(--cobalt);transform:rotate(-45deg) scale(.9);transform-origin:center}
+.plan .btn{width:100%}
+.plan.hot{background:var(--night);color:var(--bone);border-color:var(--night);transform:translateY(-10px);box-shadow:0 24px 50px rgba(11,20,38,.25)}
+.plan.hot:hover{transform:translateY(-14px)}
+.plan.hot .price{color:#fff}.plan.hot .per{color:rgba(245,243,236,.6)}.plan.hot li::before{border-color:#8fa5ff}
+.badge{position:absolute;top:-13px;left:26px;background:var(--cobalt);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:5px 12px}
+@media(max-width:860px){.plans{grid-template-columns:1fr}.plan.hot{transform:none}.plan.hot:hover{transform:translateY(-6px)}}
+
+.tags li{transition:background .2s,color .2s,transform .2s}.tags li:hover{background:var(--cobalt);color:#fff;transform:translateY(-2px)}
+#equipe{background:#fff}
+.faq details{transition:background .2s}.faq details[open]{background:rgba(10,58,242,.03)}
+.faq summary:hover{color:var(--cobalt)}
+
+.sticky-cta{position:fixed;left:16px;right:16px;bottom:14px;z-index:20;background:var(--cobalt);color:#fff;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:15px;box-shadow:0 12px 30px rgba(10,58,242,.4);transform:translateY(140%);transition:transform .35s;display:none}
+@media(max-width:760px){.sticky-cta{display:block}.sticky-cta.on{transform:none}}
+
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .stat.rv:nth-child(2){transition-delay:.08s}.js .stat.rv:nth-child(3){transition-delay:.16s}.js .stat.rv:nth-child(4){transition-delay:.24s}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}.mark::after{transform:scaleX(1)}.band .track{animation:none}
+}
+.eyebrow{width:fit-content}
+.hero h1{font-size:clamp(46px,6.4vw,86px);line-height:.95}
+.hero-grid{grid-template-columns:1fr 1fr;gap:40px}
+.pick b{font-size:15.5px;white-space:nowrap}.pick{padding:13px 14px}
+.flow{grid-template-columns:1.05fr auto 1fr}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center;margin:4px 0}.arrow::before{display:none}.hero h1{font-size:clamp(44px,13vw,70px)}}
+</style>
+</head>
 <body>
 <nav aria-label="Navigation principale"><div class="wrap">
   <a href="/employeurs" class="logo"><div class="logo-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>Saison</a>
@@ -206,14 +314,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <main>
 <header class="hero"><div class="wrap hero-grid">
   <div>
-    <p class="eyebrow">Recrutement saisonnier · Hôtels, restaurants, campings</p>
-    <h1><span>Vous publiez.</span><span>On trie.</span></h1>
+    <p class="eyebrow">Recrutement saisonnier HCR</p>
+    <h1><span>Vous publiez.</span><span><i class="mark">On trie.</i></span></h1>
     <p class="lead">Une offre saisonnière attire vite des centaines de candidatures. Nous les lisons, les notons et répondons à chacun : vous ne recevez que les bons profils.</p>
     <div class="hero-actions">
       <a href="#publier" class="btn btn-primary">Publier une offre gratuitement</a>
       <a href="#offres" class="btn">Voir les formules</a>
     </div>
-    <p class="hero-note">Sans compte, sans abonnement. Candidats internationaux et français.</p>
+    <ul class="trust"><li>Sans compte</li><li>Sans abonnement</li><li>Candidats internationaux et français</li></ul>
   </div>
   <figure class="flow" aria-label="Schéma : de nombreuses candidatures deviennent trois profils à lire">
     <div><p class="flow-title">Votre boîte mail</p><div class="inbox" aria-hidden="true">
@@ -235,14 +343,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </figure>
 </div></header>
 
-<section id="probleme"><div class="wrap">
-  <h2>Pendant la saison, vous n'avez pas le temps de lire 200 CV.</h2>
+<div class="band" aria-label="Postes saisonniers"><div class="track" aria-hidden="true">
+  <span>Plonge</span><span>Housekeeping</span><span>Commis de cuisine</span><span>Chef de partie</span><span>Commis de salle</span><span>Chef de rang</span><span>Runner</span><span>Barman</span><span>Réception</span><span>Polyvalent</span><span>Femme de chambre</span><span>Pâtissier</span>
+  <span>Plonge</span><span>Housekeeping</span><span>Commis de cuisine</span><span>Chef de partie</span><span>Commis de salle</span><span>Chef de rang</span><span>Runner</span><span>Barman</span><span>Réception</span><span>Polyvalent</span><span>Femme de chambre</span><span>Pâtissier</span>
+</div></div>
+
+<section id="chiffres" class="stats"><div class="wrap">
+  <div class="stat rv"><b data-count="1000" data-suffix="+">1 000+</b><span>candidats inscrits sur Saison</span></div>
+  <div class="stat rv"><b data-count="2" data-suffix=" min">2 min</b><span>pour publier votre offre</span></div>
+  <div class="stat rv"><b data-count="0" data-suffix=" €">0 €</b><span>pour publier, sans compte</span></div>
+  <div class="stat rv"><b data-count="3">3</b><span>profils dans votre shortlist Sélection</span></div>
+</div></section>
+
+<section id="probleme" class="statement"><div class="wrap rv">
+  <p class="kicker">Le vrai problème</p>
+  <h2>Pendant la saison, vous n'avez pas le temps de lire <em>200 CV</em>.</h2>
   <p>Service, cuisine, étages : vous êtes déjà à fond. Les candidatures s'accumulent, la moitié sont incomplètes, et les bons profils attendent sans réponse pendant que d'autres établissements les appellent. Saison s'occupe de cette partie, pour que vous ne gardiez que la décision.</p>
 </div></section>
 
 <section id="comment"><div class="wrap">
   <h2>Trois étapes, et vous embauchez.</h2>
-  <ol class="steps">
+  <ol class="steps rv">
     <li><h3>Publiez votre offre</h3><p>Poste, dates, logement, niveau de français : deux minutes, sans compte, gratuitement.</p></li>
     <li><h3>Nous gérons les candidatures</h3><p>Avec le Tri, nous lisons, notons et classons les candidatures reçues, et nous répondons à chaque candidat.</p></li>
     <li><h3>Vous choisissez</h3><p>Vous lisez les meilleurs profils. Avec la Sélection, nous appelons les finalistes et vous remettons une shortlist de 3.</p></li>
@@ -252,27 +373,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="offres"><div class="wrap">
   <h2>Publier est gratuit. Le tri se paie à l'offre.</h2>
   <p>Pas d'abonnement ni de logiciel à apprendre. Vous ne payez que les offres pour lesquelles vous voulez notre aide.</p>
-  <div class="tablewrap">
-  <table>
-    <caption>Ce qui est inclus dans chaque formule, par offre. TVA non applicable, art. 293 B du CGI.</caption>
-    <thead><tr><th scope="col"><span class="sr">Fonctionnalité</span></th>
-      <th scope="col">Publication<small>Gratuit</small></th>
-      <th scope="col">Tri<small>39 €</small></th>
-      <th scope="col">Sélection<small>149 €</small></th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Publication de votre offre</th><td class="y">Oui</td><td class="y">Oui</td><td class="y">Oui</td></tr>
-      <tr><th scope="row">Candidatures reçues directement, gérées par vous</th><td class="y">Oui</td><td class="y">Oui</td><td class="y">Oui</td></tr>
-      <tr><th scope="row">Lien de candidature à coller dans votre annonce Facebook</th><td class="n">Non</td><td class="y">Oui</td><td class="y">Oui</td></tr>
-      <tr><th scope="row">Lecture, notation et classement des candidatures</th><td class="n">Non</td><td class="y">Oui</td><td class="y">Oui</td></tr>
-      <tr><th scope="row">Réponse à chaque candidat, après validation humaine</th><td class="n">Non</td><td class="y">Oui</td><td class="y">Oui</td></tr>
-      <tr><th scope="row">Appel avec les finalistes, papiers contrôlés en visio, shortlist de 3</th><td class="n">Non</td><td class="n">Non</td><td class="y">Oui</td></tr>
-    </tbody>
-  </table>
+  <div class="plans rv">
+    <article class="plan"><h3>Publication</h3><p class="price">Gratuit</p><p class="per">par offre</p>
+      <ul><li>Publication de votre offre</li><li>Candidatures reçues directement, gérées par vous</li></ul>
+      <a class="btn" href="#publier">Publier gratuitement</a></article>
+    <article class="plan hot"><span class="badge">Recommandé</span><h3>Tri</h3><p class="price">39 €</p><p class="per">par offre</p>
+      <ul><li>Tout Publication, plus :</li><li>Lien de candidature à coller dans votre annonce Facebook</li><li>Lecture, notation et classement des candidatures</li><li>Réponse à chaque candidat, après validation humaine</li></ul>
+      <a class="btn btn-primary" href="#publier">Commencer avec le Tri</a></article>
+    <article class="plan"><h3>Sélection</h3><p class="price">149 €</p><p class="per">par offre</p>
+      <ul><li>Tout Tri, plus :</li><li>Appel avec les finalistes</li><li>Papiers contrôlés en visio</li><li>Shortlist de 3 profils</li></ul>
+      <a class="btn" href="#publier">Commencer avec la Sélection</a></article>
   </div>
+  <p class="fine">Prix par offre. TVA non applicable, art. 293 B du CGI.</p>
   <p class="fine">Saison ne vous prête pas de personnel : le contrat se signe directement entre vous et le candidat.</p>
 </div></section>
 
-<section id="vivier"><div class="wrap">
+<section id="vivier"><div class="wrap rv">
   <h2>Des candidats internationaux et français, prêts pour la saison.</h2>
   <div class="cols">
     <div>
@@ -290,9 +406,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <p class="fine">Chiffre de décembre 2026. Les papiers sont déclarés par les candidats ; avec Sélection, nous les contrôlons en visio. Les profils restent anonymes jusqu'à ce que vous choisissiez un candidat.</p>
 </div></section>
 
-<section id="equipe"><div class="wrap">
-  <h2>Créée par d'anciens saisonniers.</h2>
-  <p>Saison est portée par des anciens saisonniers de l'hôtellerie de luxe, passés par la France, l'Italie, la Suisse et les États-Unis. Nous connaissons le rythme d'une saison, ce qu'un employeur attend d'un candidat et ce que cherche quelqu'un qui arrive de loin. Notre métier : vous épargner la lecture de centaines de candidatures, et répondre à ceux qui attendent.</p>
+<section id="equipe"><div class="wrap rv">
+  <h2>Une équipe d'anciens saisonniers.</h2>
+  <p>Saison est portée par une équipe d'anciens saisonniers de l'hôtellerie de luxe, passés par la France, l'Italie, la Suisse et les États-Unis. Nous connaissons le rythme d'une saison, ce qu'un employeur attend d'un candidat et ce que cherche quelqu'un qui arrive de loin. Notre métier : vous épargner la lecture de centaines de candidatures, et répondre à ceux qui attendent.</p>
 </div></section>
 
 <section id="faq"><div class="wrap">
@@ -356,6 +472,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </form>
 </div></section>
 </main>
+<a class="sticky-cta" href="#publier" aria-label="Publier une offre gratuitement">Publier une offre gratuitement</a>
 <script>
 (function(){
   var f=document.getElementById('form-offre'); if(!f) return;
@@ -383,6 +500,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </script>
 
 
+<script>
+(function(){
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var nav=document.querySelector('nav'),cta=document.querySelector('.sticky-cta'),pub=document.getElementById('publier');
+  function onScroll(){var y=window.scrollY;if(nav)nav.classList.toggle('scrolled',y>8);
+    if(cta&&pub){var r=pub.getBoundingClientRect();cta.classList.toggle('on',y>520&&r.top>window.innerHeight*.8)}}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  var fmt=function(n){return n>=1000?String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'):String(n)};
+  function count(el){var to=+el.dataset.count,suf=el.dataset.suffix||'';if(rm||!to){el.textContent=fmt(to)+suf;return}
+    var t0=null,d=1400;function step(t){if(!t0)t0=t;var k=Math.min((t-t0)/d,1),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(to*e))+suf;if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+  if(!('IntersectionObserver' in window)){[].forEach.call(document.querySelectorAll('.rv'),function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;x.target.classList.add('in');
+    var c=x.target.querySelector('[data-count]');if(c)count(c);io.unobserve(x.target)})},{threshold:.18});
+  [].forEach.call(document.querySelectorAll('.rv'),function(e){io.observe(e)});
+})();
+</script>
 <footer><div class="wrap"><span>© 2026 Saison · SIREN 999 382 534 R.C.S. Marseille</span><span><a href="/employeurs/confidentialite/">Confidentialité</a> · contact@saisonfr.com</span></div></footer>
 <style>.eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt);margin-bottom:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 </body>
