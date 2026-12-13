@@ -338,7 +338,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div><label for="nb_postes">Nombre de postes</label><input id="nb_postes" type="number" name="nb_postes" min="1" max="50" placeholder="1"></div>
     </div>
     <div class="row2">
-      <div><label for="poste">Secteur</label><select id="poste" name="poste"><option value="">Choisir</option><option>Plonge</option><option>Housekeeping</option><option>Commis de cuisine</option><option>Commis de salle / serveur</option><option>Polyvalent</option><option>Runner</option><option>Bar</option><option>Réception</option><option>Autre</option></select></div>
+      <div><label for="poste">Secteur</label><select id="poste" name="poste"><option value="">Choisir</option><option>Cuisine</option><option>Salle</option><option>Bar</option><option>Housekeeping</option><option>Plonge</option><option>Réception</option><option>Polyvalent</option><option>Autre</option></select></div>
       <div><label for="poste_precis">Intitulé du poste *</label><input id="poste_precis" type="text" name="poste_precis" required list="postes-liste" maxlength="80" placeholder="Ex : Femme de chambre" autocomplete="off"><datalist id="postes-liste"></datalist></div>
     </div>
     <div class="row2">
@@ -368,7 +368,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   var host=location.hostname, prod=/(^|\.)saisonfr\.com$/.test(host);
   var API=(prod?'https://bipboatssbxxneukqxdk':'https://fozojvdriqvpnoaoqarr')+'.supabase.co/functions/v1/publicar-oferta';
   var btn=document.getElementById('btn-offre'), msg=document.getElementById('msg-offre');
-  var SUG={'Plonge':['Plongeur','Plongeuse','Aide de cuisine'],'Housekeeping':['Femme de chambre','Valet de chambre','Équipier(ère) d\u2019étage','Gouvernante','Lingère'],'Commis de cuisine':['Commis de cuisine','Chef de partie','Second de cuisine','Pâtissier'],'Commis de salle / serveur':['Serveur(se)','Commis de salle','Chef de rang','Barman / serveur'],'Polyvalent':['Employé(e) polyvalent(e)','Équipier(ère) polyvalent(e)','Agent d\u2019entretien'],'Runner':['Runner'],'Bar':['Barman','Barmaid','Commis de bar'],'Réception':['Réceptionniste','Night auditor','Bagagiste / voiturier'],'Autre':[]};
+  var SUG={'Cuisine':['Commis de cuisine','Cuisinier(ère)','Chef de partie','Second de cuisine','Pâtissier(ère)','Aide de cuisine'],'Salle':['Serveur(se)','Commis de salle','Chef de rang','Runner','Maître d\u2019hôtel'],'Bar':['Barman','Barmaid','Commis de bar'],'Housekeeping':['Femme de chambre','Valet de chambre','Équipier(ère) d\u2019étage','Gouvernante','Lingère'],'Plonge':['Plongeur(se)'],'Réception':['Réceptionniste','Night auditor','Bagagiste / voiturier'],'Polyvalent':['Employé(e) polyvalent(e)','Équipier(ère) polyvalent(e)','Agent d\u2019entretien'],'Autre':[]};
   var selP=document.getElementById('poste'), dl=document.getElementById('postes-liste');
   function sug(){dl.innerHTML=''; (SUG[selP.value]||[]).forEach(function(t){var o=document.createElement('option'); o.value=t; dl.appendChild(o);});}
   selP.addEventListener('change',sug); sug();

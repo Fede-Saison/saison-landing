@@ -102,7 +102,7 @@ document.addEventListener('click',function(ev){
   var txt=b.textContent;b.disabled=true;b.textContent='…';
   var inp=c.querySelector('input');
   req({method:'POST',body:JSON.stringify({id:c.dataset.id,accion:a,forzar:forzar,motivo:inp?inp.value:''})})
-   .then(function(){c.remove();if(V==='cola'&&!document.querySelector('.c'))cargar()}).catch(function(e){alert(e.message);b.disabled=false;b.textContent=txt})
+   .then(function(r){if(a==='aprobar'&&r&&r.mail_enviado===false)alert('La oferta quedó publicada, pero el mail al empleador NO salió. Escribile vos desde contact@saisonfr.com.');c.remove();if(V==='cola'&&!document.querySelector('.c'))cargar()}).catch(function(e){alert(e.message);b.disabled=false;b.textContent=txt})
 });
 
 var ED=null;
