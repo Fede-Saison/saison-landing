@@ -68,7 +68,7 @@ footer{padding:0 0 36px;font-size:13px;color:var(--soft)}
   }).catch(function(){fin(['Connexion impossible','Réessayez dans un instant.'])});
 
   function montrer(o){
-    var meta=[o.ville,o.contrat,o.salaire,o.logement===true?'Logement fourni':(o.logement_note||null),o.saison,o.horaire].filter(Boolean).map(function(m){return '<span>'+esc(m)+'</span>'}).join('');
+    var sal=o.salaire&&/^[0-9 .,]+$/.test(o.salaire)?o.salaire+' € brut/mois':o.salaire;var meta=[o.ville,o.contrat,sal,o.logement===true?'Logement fourni':(o.logement_note||null),o.saison,o.horaire].filter(Boolean).map(function(m){return '<span>'+esc(m)+'</span>'}).join('');
     document.title='Postuler : '+(o.titre||'')+' | Saison';
     vue.innerHTML=
     '<section class="offre"><small>'+esc(o.etablissement||'Offre saisonnière')+'</small><h1>'+esc(o.titre)+'</h1><div class="meta">'+meta+'</div>'+(o.description?'<p class="desc">'+esc(o.description)+'</p>':'')+'</section>'+
