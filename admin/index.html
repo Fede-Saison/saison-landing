@@ -81,7 +81,7 @@ function pintarCola(j){
     +f('Descripción (ES)',o.descripcion_es)
     +'<div class="d">'+f('Lo que cargó el empleador',[(p.poste_precis&&p.poste_precis!==p.poste?p.poste_precis+' ('+p.poste+')':p.poste),p.contrato,p.horas_semana?p.horas_semana+' h/sem':'',p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
     +'<input placeholder="Motivo si rechazás (opcional)">'
-    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
+    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+((p.formule_souhaitee==='tri'||p.formule_souhaitee==='selection')?'<button class="no" data-a="fact" data-pid="'+esc(p.id)+'">Facturación</button>':'')+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
 }
 function pintarPublicadas(j){
   $('s').textContent=j.activas+' ofertas activas · se muestran las últimas '+j.items.length;
@@ -136,6 +136,37 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-a="editar"]');if(b){ev.stopPropagation();abrirEditor(b.dataset.oid)}
 },true);
 
+var APIF=SB+'/functions/v1/facturacion-admin';
+function reqF(c){return fetch(APIF,{method:'POST',headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:JSON.stringify(c)}).then(leer)}
+var ESTF={datos_pedidos:'Datos pedidos, esperando respuesta',datos_recibidos:'Datos recibidos',factura_enviada:'Factura enviada',pagada:'Pagada'};
+function abrirFact(id){
+  reqF({id:id,accion:'estado'}).then(function(m){
+    var f=m.factura,nom=m.formule==='tri'?'Tri':'Sélection',eur=(m.importe_cents/100).toLocaleString('es-ES')+' €';
+    var h='<h2>Facturación · '+esc(nom)+' · '+esc(eur)+'</h2>';
+    if(!f)h+='<p class="m">Todavía no le pediste los datos de facturación.</p>';
+    else{h+='<p class="m"><b>'+esc(ESTF[f.estado]||f.estado)+'</b></p>';
+      if(f.razon_social)h+='<p class="m">'+esc(f.razon_social)+' · SIREN '+esc(f.siren)+'<br>'+esc(f.direccion)+', '+esc(f.codigo_postal)+' '+esc(f.ciudad)+'<br>Factura a: '+esc(f.email_facturacion)+'</p>'}
+    var puedePedir=!f||f.estado==='datos_pedidos'||f.estado==='datos_recibidos';
+    h+='<div class="b"><button class="no" id="mc">Cerrar</button>'+(puedePedir?'<button class="ok" id="mp">'+(f?'Volver a pedir los datos':'Pedir datos de facturación')+'</button>':'')+'</div>';
+    $('md').innerHTML=h;$('mo').hidden=false;$('mc').onclick=cerrarModal;
+    if(puedePedir)$('mp').onclick=function(){previewFact(id)}
+  }).catch(function(e){alert(e.message)})
+}
+function previewFact(id){
+  reqF({id:id,accion:'pedir_datos',base:location.origin}).then(function(m){
+    $('md').innerHTML='<h2>Pedir datos de facturación</h2><p class="m">Para: '+esc(m.para)+'<br>Asunto: '+esc(m.asunto)+'</p>'
+      +'<div style="border:1px solid #e6e2d6;border-radius:8px;padding:4px 8px;background:#fff">'+m.html+'</div>'
+      +'<p class="m">El enlace del botón se genera al enviar.</p>'
+      +'<div class="b"><button class="no" id="mc">Cancelar</button><button class="ok" id="mg">Enviar este mail</button></div><p id="me" style="color:#b00020;font-size:14px"></p>';
+    $('mc').onclick=cerrarModal;
+    $('mg').onclick=function(){$('mg').disabled=true;$('mg').textContent='Enviando…';
+      reqF({id:id,accion:'pedir_datos',base:location.origin,enviar:true}).then(function(){cerrarModal();cargar()})
+       .catch(function(e){$('me').textContent=e.message;$('mg').disabled=false;$('mg').textContent='Enviar este mail'})}
+  }).catch(function(e){alert(e.message)})
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-a="fact"]');if(b){ev.stopPropagation();abrirFact(b.dataset.pid)}
+},true);
 function abrirPedido(id){
   req({method:'POST',body:JSON.stringify({id:id,accion:'pedir_datos'})}).then(function(m){
     var ya=m.ya_pedido?'<p class="m" style="color:#7a5a00">Ya se lo pediste el '+esc(String(m.ya_pedido).slice(0,10))+'. Si lo enviás de nuevo, sale otro mail.</p>':'';
