@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Saison · Interno</title>
+<style>
+body{margin:0 auto;background:#F5F3EC;color:#0B1426;font:16px/1.5 Inter,system-ui,sans-serif;padding:16px;max-width:760px}
+h1{font-size:22px;margin:8px 0 4px}.m{color:#5b6475;font-size:14px;margin:0 0 10px}
+nav{display:flex;gap:6px;margin:12px 0 16px;flex-wrap:wrap}
+nav[hidden]{display:none}
+nav a,nav button.t{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;background:#e9e5d8;color:#0B1426;text-decoration:none;flex:none}
+nav button.t.on{background:#0B1426;color:#F5F3EC}
+.c{background:#fff;border-radius:14px;padding:16px;margin:0 0 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.c h2{font-size:18px;margin:0 0 4px}
+.k{font-size:12px;color:#5b6475;margin:12px 0 2px}.v{margin:0;white-space:pre-wrap;word-break:break-word}
+.d{border-top:1px solid #e6e2d6;margin-top:12px;padding-top:4px}
+.b{display:flex;gap:10px;margin-top:16px}
+button{flex:1;font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px;cursor:pointer}
+.ok{background:#0A3AF2;color:#fff}.no{background:#e9e5d8;color:#0B1426}
+input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d6d1c2;border-radius:8px;margin-top:10px}
+#in{max-width:340px}#in img{width:200px;height:200px;background:#fff;display:block;margin:0 0 10px}#in code{word-break:break-all}
+#e{color:#b00020}
+.f .tt{cursor:pointer;flex:1}.f .tt:hover b{text-decoration:underline}
+#mo{position:fixed;inset:0;background:rgba(11,20,38,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;z-index:9}
+#mo[hidden]{display:none}
+#md{background:#fff;border-radius:14px;padding:18px;max-width:640px;width:100%;box-sizing:border-box}
+#md h2{font-size:18px;margin:0 0 4px}#md label{display:block;font-size:12px;color:#5b6475;margin:12px 0 2px}
+#md input,#md textarea,#md select{margin:0;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #d6d1c2;border-radius:8px;background:#fff}
+#md textarea{min-height:220px;resize:vertical}#md .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){#md .g{grid-template-columns:1fr}}
+#md details{margin-top:14px;font-size:13px;color:#5b6475}#md details p{white-space:pre-wrap;margin:6px 0 0}
+.sem{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.sem.rojo{background:#fde2e4;color:#9b1c2c}.sem.amarillo{background:#fff1c7;color:#7a5a00}.sem.ok{background:#dff3e4;color:#17603a}
+.av{margin:8px 0 0;padding:0;list-style:none;font-size:14px}.av li{padding:3px 0}.av .rojo{color:#9b1c2c}.av .amarillo{color:#7a5a00}.av .info{color:#5b6475}
+.f{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #efebdf;font-size:14px}.f:first-child{border-top:0}.f button{flex:none;padding:8px 12px;font-size:13px}
+</style></head><body>
+<h1>Saison · Interno</h1><p class="m" id="s"></p>
+<nav id="n" hidden><button class="t on" data-v="cola">Ofertas por revisar</button><button class="t" data-v="publicadas">Publicadas</button><a href="/revisar-cv/">CVs</a></nav>
+<div id="e"></div><div id="l">Cargando…</div><div id="mo" hidden><div id="md"></div></div>
+<script>
+var PROD=/(^|\.)saisonfr\.com$/.test(location.hostname);
+var SB='https://'+(PROD?'bipboatssbxxneukqxdk':'fozojvdriqvpnoaoqarr')+'.supabase.co';
+var PUB=PROD?'sb_publishable_gPuoCRWnESWuvZ2L154E1w_uyfdPJZp':'sb_publishable_1Cxd6R9Ghy5ZaiW-OLjlgQ_5N6iJP3J';
+var API=SB+'/functions/v1/revisar-ofertas';
+// Misma sesion que /revisar-cv/: vive solo en esta pestana.
+var T='',V='cola'; try{ T=sessionStorage.getItem('cvt')||''; localStorage.removeItem('rk'); }catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function leer(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.msg||j.error_description||'Error');e.status=r.status;throw e}return j})}
+function req(o,q){o=o||{};o.headers={authorization:'Bearer '+T,'content-type':'application/json'};return fetch(API+(q||''),o).then(leer)}
+function auth(ruta,cuerpo,token){var h={apikey:PUB,'content-type':'application/json'};if(token)h.authorization='Bearer '+token;
+  return fetch(SB+'/auth/v1/'+ruta,{method:cuerpo?'POST':'GET',headers:h,body:cuerpo?JSON.stringify(cuerpo):undefined}).then(leer)}
+function fallo(e){$('e').textContent=e.message}
+function salir(msg){T='';try{sessionStorage.removeItem('cvt')}catch(e){}$('n').hidden=true;$('s').textContent='';$('e').textContent=msg||'';
+  $('l').innerHTML='<form id="in"><input type="email" name="email" placeholder="Email" autocomplete="username" required><input type="password" name="clave" placeholder="Contraseña" autocomplete="current-password" required><button class="ok" style="width:100%;margin-top:10px">Entrar</button></form>';
+  $('in').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';var f=ev.target;
+    auth('token?grant_type=password',{email:f.email.value,password:f.clave.value}).then(function(s){
+      var v=(s.user.factors||[]).filter(function(x){return x.status==='verified'&&x.factor_type==='totp'})[0];
+      if(v)return pedirCodigo(s.access_token,v.id);
+      var viejos=(s.user.factors||[]).map(function(x){return fetch(SB+'/auth/v1/factors/'+x.id,{method:'DELETE',headers:{apikey:PUB,authorization:'Bearer '+s.access_token}})});
+      return Promise.all(viejos).then(function(){return auth('factors',{factor_type:'totp',friendly_name:'Interno'},s.access_token)})
+        .then(function(n){pedirCodigo(s.access_token,n.id,n.totp)});
+    }).catch(fallo)}}
+function pedirCodigo(token,factor,alta){
+  var qr=alta?'<p class="m">Escaneá este QR con una app de autenticación y escribí el código.</p><img alt="QR"><p class="m">O cargá esta clave a mano: <code></code></p>':'<p class="m">Código de tu app de autenticación.</p>';
+  $('l').innerHTML='<form id="in">'+qr+'<input inputmode="numeric" name="codigo" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos" required><button class="ok" style="width:100%;margin-top:10px">Verificar</button></form>';
+  if(alta){var src=alta.qr_code;if(src.indexOf('data:')!==0)src='data:image/svg+xml;utf8,'+encodeURIComponent(src);else src='data:image/svg+xml;utf8,'+encodeURIComponent(src.slice(src.indexOf(',')+1));
+    $('l').querySelector('img').src=src;$('l').querySelector('code').textContent=alta.secret}
+  $('in').onsubmit=function(ev){ev.preventDefault();$('e').textContent='';var c=ev.target.codigo.value;
+    auth('factors/'+factor+'/challenge',{},token).then(function(d){return auth('factors/'+factor+'/verify',{challenge_id:d.id,code:c},token)})
+      .then(function(s){T=s.access_token;try{sessionStorage.setItem('cvt',T)}catch(e){}$('l').textContent='Cargando…';cargar()}).catch(fallo)}}
+function f(k,v){return v?'<div class="k">'+k+'</div><p class="v">'+esc(v)+'</p>':''}
+function semaforo(ch){if(!ch)return '';var n=ch.nivel||'ok';return '<span class="sem '+n+'">'+({rojo:'Rojo',amarillo:'Amarillo',ok:'Sin avisos'}[n])+'</span>'}
+function avisos(ch){var b=(ch&&ch.banderas)||[];if(!b.length)return '';return '<ul class="av">'+b.map(function(x){return '<li class="'+esc(x.nivel)+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>'}
+function pintarCola(j){
+  if(!j.items.length){$('l').innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
+  $('l').innerHTML=j.items.map(function(p){var o=p.oferta||{},crudo=p.estado==='pendiente';
+    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+'</h2>'
+    +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+(crudo?' · <b>Sin procesar (falta traducir y armar el borrador)</b>':'')+'</p>'
+    +avisos(p.chequeo)
+    +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
+    +f('Descripción (ES)',o.descripcion_es)
+    +'<div class="d">'+f('Lo que cargó el empleador',[p.poste,p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
+    +'<input placeholder="Motivo si rechazás (opcional)">'
+    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
+}
+function pintarPublicadas(j){
+  $('s').textContent=j.activas+' ofertas activas · se muestran las últimas '+j.items.length;
+  $('l').innerHTML='<div class="c">'+j.items.map(function(o){return '<div class="f" data-id="'+esc(o.id)+'"><span class="tt" data-edit="'+esc(o.id)+'"><b>'+esc(o.titulo)+'</b> · '+esc(o.localidad)+'<br><span class="m" style="margin:0">'+esc(o.salario||'')+' · '+esc((o.created_at||'').slice(0,10))+(o.activa?'':' · inactiva')+' · tocá para editar</span></span><button class="no" data-a="retirar">Retirar</button></div>'}).join('')+'</div>'
+}
+function cargar(){
+  if(!T){salir();return}
+  $('n').hidden=false;$('e').textContent='';
+  req(null,'?vista='+V).then(function(j){$('s').textContent='';V==='cola'?pintarCola(j):pintarPublicadas(j)})
+   .catch(function(e){if(e.status===401){salir('Tu sesión venció. Volvé a entrar.');return}$('l').textContent='';fallo(e)})
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('button.t');if(t){V=t.dataset.v;[].forEach.call(document.querySelectorAll('button.t'),function(x){x.classList.toggle('on',x===t)});$('l').textContent='Cargando…';cargar();return}
+  var b=ev.target.closest('button[data-a]');if(!b)return;var c=b.closest('[data-id]');var a=b.dataset.a;var forzar=false;
+  if(a==='aprobar'){
+    if(c.dataset.nivel==='rojo'){if(!confirm('Esta oferta tiene avisos en ROJO (SMIC, discriminación o spam). ¿Publicarla igual?'))return;forzar=true}
+    else if(!confirm('¿Publicar esta oferta ahora?'))return}
+  if(a==='retirar'&&!confirm('¿Retirar esta oferta del sitio y de la app?'))return;
+  var txt=b.textContent;b.disabled=true;b.textContent='…';
+  var inp=c.querySelector('input');
+  req({method:'POST',body:JSON.stringify({id:c.dataset.id,accion:a,forzar:forzar,motivo:inp?inp.value:''})})
+   .then(function(){c.remove();if(V==='cola'&&!document.querySelector('.c'))cargar()}).catch(function(e){alert(e.message);b.disabled=false;b.textContent=txt})
+});
+
+var ED=null;
+var CAMPOS_ED=[['titulo','Título'],['localidad','Localidad'],['region','Región'],['puesto','Puesto'],['salario','Salario (con ~ si es estimado)'],['frances_minimo','Francés mínimo'],['temporada','Temporada'],['horario','Horario'],['contrato','Contrato'],['tipo_establecimiento','Tipo de establecimiento']];
+function cerrarModal(){ED=null;$('mo').hidden=true;$('md').innerHTML=''}
+function abrirEditor(id){
+  req(null,'?vista=oferta&id='+encodeURIComponent(id)).then(function(j){var o=j.oferta;ED=o;
+    var g=CAMPOS_ED.map(function(c){return '<div><label>'+c[1]+'</label><input data-k="'+c[0]+'" value="'+esc(o[c[0]])+'"></div>'}).join('');
+    $('md').innerHTML='<h2>Editar oferta</h2><p class="m">'+(o.estado==='publicada'?'Publicada · los cambios se ven en la web y en la app al reconstruir':'Borrador')+'</p>'
+      +'<div class="g">'+g+'</div>'
+      +'<label>Alojamiento</label><select data-k="alojamiento"><option value="">Sin dato</option><option value="true"'+(o.alojamiento===true?' selected':'')+'>Sí</option><option value="false"'+(o.alojamiento===false?' selected':'')+'>No</option></select>'
+      +'<label>Nota de alojamiento</label><input data-k="alojamiento_nota" value="'+esc(o.alojamiento_nota)+'">'
+      +'<label>Descripción (español)</label><textarea data-k="descripcion_es">'+esc(o.descripcion_es)+'</textarea>'
+      +(o.descripcion_fr?'<details><summary>Original en francés (no editable)</summary><p>'+esc(o.descripcion_fr)+'</p></details>':'')
+      +'<div class="b"><button class="no" id="mc">Cancelar</button><button class="ok" id="mg">Guardar</button></div><p id="me" style="color:#b00020;font-size:14px"></p>';
+    $('mo').hidden=false;
+    $('mc').onclick=cerrarModal;
+    $('mg').onclick=function(){var campos={};[].forEach.call($('md').querySelectorAll('[data-k]'),function(el){var k=el.dataset.k,v=el.value;
+        if(k==='alojamiento'){v=v==='true'?true:v==='false'?false:null}
+        if(String(v==null?'':v)!==String(ED[k]==null?'':ED[k]))campos[k]=v});
+      if(!Object.keys(campos).length){cerrarModal();return}
+      $('mg').disabled=true;$('mg').textContent='Guardando…';
+      req({method:'POST',body:JSON.stringify({id:ED.id,accion:'editar',campos:campos})}).then(function(){cerrarModal();cargar()})
+       .catch(function(e){$('me').textContent=e.message;$('mg').disabled=false;$('mg').textContent='Guardar'})}
+  }).catch(function(e){alert(e.message)})
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-edit]');if(t){abrirEditor(t.dataset.edit);return}
+  if(ev.target.id==='mo')cerrarModal();
+  var b=ev.target.closest('button[data-a="editar"]');if(b){ev.stopPropagation();abrirEditor(b.dataset.oid)}
+},true);
+cargar();
+</script></body></html>
