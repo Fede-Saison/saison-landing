@@ -33,7 +33,7 @@ input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px soli
 .f{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #efebdf;font-size:14px}.f:first-child{border-top:0}.f button{flex:none;padding:8px 12px;font-size:13px}
 </style></head><body>
 <h1>Saison · Interno</h1><p class="m" id="s"></p>
-<nav id="n" hidden><button class="t on" data-v="cola">Ofertas por revisar</button><button class="t" data-v="publicadas">Publicadas</button><a href="/revisar-cv/">CVs</a></nav>
+<nav id="n" hidden><button class="t on" data-v="cola">Ofertas por revisar</button><button class="t" data-v="patrocinadas">Tri / Sélection</button><button class="t" data-v="publicadas">Publicadas</button><a href="/revisar-cv/">CVs</a></nav>
 <div id="e"></div><div id="l">Cargando…</div><div id="mo" hidden><div id="md"></div></div>
 <script>
 var PROD=/(^|\.)saisonfr\.com$/.test(location.hostname);
@@ -71,10 +71,18 @@ function f(k,v){return v?'<div class="k">'+k+'</div><p class="v">'+esc(v)+'</p>'
 function semaforo(ch){if(!ch)return '';var n=ch.nivel||'ok';return '<span class="sem '+n+'">'+({rojo:'Rojo',amarillo:'Amarillo',ok:'Sin avisos'}[n])+'</span>'}
 function avisos(ch){var b=(ch&&ch.banderas)||[];if(!b.length)return '';return '<ul class="av">'+b.map(function(x){return '<li class="'+esc(x.nivel)+'">'+esc(x.msg)+'</li>'}).join('')+'</ul>'}
 function formuleTag(x){if(x!=='tri'&&x!=='selection')return '';return ' <span style="background:#0A3AF2;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;vertical-align:middle">'+(x==='tri'?'QUIERE TRI':'QUIERE SÉLECTION')+'</span>'}
+var CHIP={datos_pedidos:['Datos pedidos','#8a6d00','#FFF4CC'],datos_recibidos:['Datos recibidos','#0A3AF2','#E6ECFF'],factura_enviada:['Factura enviada, sin pagar','#8a4b00','#FFE2B8'],pagada:['PAGADA','#0b6b2e','#D8F3E0']};
+function pagoChip(p){if(p.formule_souhaitee!=='tri'&&p.formule_souhaitee!=='selection')return '';var f=p.factura,c=f&&CHIP[f.estado]?CHIP[f.estado]:['Sin facturar','#5b6475','#ECECEC'];return ' <span style="background:'+c[2]+';color:'+c[1]+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;vertical-align:middle">'+esc(c[0])+'</span>'}
+var ESTP={pendiente:'Sin procesar',procesada:'Por revisar',aprobada:'Publicada'};
+function pintarPatro(j){
+  $('s').textContent=j.items.length?'':'';
+  if(!j.items.length){$('l').innerHTML='<p>Todavía nadie pidió Tri o Sélection.</p>';return}
+  $('l').innerHTML='<div class="c">'+j.items.map(function(p){return '<div class="f" data-id="'+esc(p.id)+'"><span class="tt" style="cursor:default"><b>'+esc(p.poste_precis||p.poste)+'</b> · '+esc(p.localidad)+formuleTag(p.formule_souhaitee).replace('QUIERE ','')+pagoChip(p)+'<br><span class="m" style="margin:0">'+esc(p.establecimiento)+' · '+esc(p.email)+' · '+esc((p.created_at||'').slice(0,10))+' · oferta: '+esc(ESTP[p.estado]||p.estado)+(p.factura&&p.factura.numero_factura?' · factura '+esc(p.factura.numero_factura):'')+'</span></span><button class="no" data-a="fact" data-pid="'+esc(p.id)+'">Facturación</button></div>'}).join('')+'</div>'
+}
 function pintarCola(j){
   if(!j.items.length){$('l').innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
   $('l').innerHTML=j.items.map(function(p){var o=p.oferta||{},crudo=p.estado==='pendiente';
-    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+formuleTag(p.formule_souhaitee)+'</h2>'
+    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+formuleTag(p.formule_souhaitee)+pagoChip(p)+'</h2>'
     +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+(crudo?' · <b>Sin procesar (falta traducir y armar el borrador)</b>':'')+'</p>'
     +avisos(p.chequeo)
     +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
@@ -90,7 +98,7 @@ function pintarPublicadas(j){
 function cargar(){
   if(!T){salir();return}
   $('n').hidden=false;$('e').textContent='';
-  req(null,'?vista='+V).then(function(j){$('s').textContent='';V==='cola'?pintarCola(j):pintarPublicadas(j)})
+  req(null,'?vista='+V).then(function(j){$('s').textContent='';V==='cola'?pintarCola(j):V==='patrocinadas'?pintarPatro(j):pintarPublicadas(j)})
    .catch(function(e){if(e.status===401){salir('Tu sesión venció. Volvé a entrar.');return}$('l').textContent='';fallo(e)})
 }
 document.addEventListener('click',function(ev){
