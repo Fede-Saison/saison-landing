@@ -9,6 +9,8 @@ const P = {
   programa: { kicker: "Programa Saisonniers", titulo: "Acompañamiento hasta que firmes tu contrato.", linea: "Cupos limitados", pie: "Reservá una llamada gratuita de 15 minutos." },
   profesores: { kicker: "Clases de francés", titulo: "Aprendé francés para trabajar en Francia.", linea: "Profesores independientes", pie: "Compará y elegí según tu presupuesto." },
   blog: { kicker: "Blog Saison", titulo: "Historias de temporada. De saisonniers, para saisonniers.", pie: "Trámites, entrevistas y la plata real." },
+  "employeurs-pvt": { kicker: "Guide employeur", titulo: "Embaucher un saisonnier en visa vacances-travail.", linea: "Sans autorisation de travail", pie: "Documents, vérification et DPAE en un coup d’œil." },
+  employeurs: { kicker: "Recrutement saisonnier", titulo: "Des saisonniers internationaux, prêts à travailler.", linea: "Publier une offre est gratuit", pie: "Hôtellerie et restauration en France." },
   legal: { kicker: "Saison", titulo: "Términos y privacidad.", pie: "Cómo funciona Saison y cómo cuidamos tus datos." },
 };
 mkdirSync("og/paginas", { recursive: true });
