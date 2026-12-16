@@ -82,14 +82,15 @@ function pintarPatro(j){
 function pintarCola(j){
   if(!j.items.length){$('l').innerHTML='<p>No hay ofertas pendientes. Todo al día.</p>';return}
   $('l').innerHTML=j.items.map(function(p){var o=p.oferta||{},crudo=p.estado==='pendiente';
-    return '<div class="c" data-id="'+esc(p.id)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+formuleTag(p.formule_souhaitee)+pagoChip(p)+'</h2>'
+    return '<div class="c" data-id="'+esc(p.id)+'" data-rep="'+((p.reemplaza&&p.reemplaza.length)?p.reemplaza.length:0)+'" data-nivel="'+esc((p.chequeo||{}).nivel||'')+'"><h2>'+esc(o.titulo||p.poste_precis||p.poste)+' · '+esc(o.localidad||p.localidad)+semaforo(p.chequeo)+formuleTag(p.formule_souhaitee)+pagoChip(p)+'</h2>'
     +'<p class="m">'+esc(p.establecimiento)+' · '+esc(p.email)+(crudo?' · <b>Sin procesar (falta traducir y armar el borrador)</b>':'')+'</p>'
     +avisos(p.chequeo)
+    +((p.reemplaza&&p.reemplaza.length)?'<p class="m" style="color:#7a5a00;margin-top:8px">Al aprobar se retira: '+p.reemplaza.map(function(r){return esc(r.titulo)}).join(', ')+'</p>':'')
     +f('Región',o.region)+f('Salario',o.salario)+f('Alojamiento',o.alojamiento===true?'Sí':o.alojamiento===false?'No':'')+f('Francés mínimo',o.frances_minimo)+f('Temporada',o.temporada)
     +f('Descripción (ES)',o.descripcion_es)
     +'<div class="d">'+f('Lo que cargó el empleador',[(p.poste_precis&&p.poste_precis!==p.poste?p.poste_precis+' ('+p.poste+')':p.poste),p.contrato,p.horas_semana?p.horas_semana+' h/sem':'',p.periode,p.nb_postes?p.nb_postes+' puesto(s)':'',p.salaire,p.logement,p.francais_min].filter(Boolean).join(' · '))+f('Detalle',p.detalle)+f('Anuncio',p.url_annonce)+'</div>'
     +'<input placeholder="Motivo si rechazás (opcional)">'
-    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+((p.formule_souhaitee==='tri'||p.formule_souhaitee==='selection')?'<button class="no" data-a="fact" data-pid="'+esc(p.id)+'">Facturación</button>':'')+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
+    +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+((p.formule_souhaitee==='tri'||p.formule_souhaitee==='selection')?'<button class="no" data-a="fact" data-pid="'+esc(p.id)+'">Facturación</button>':'')+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'<button class="ok" data-a="preparar" data-pid="'+esc(p.id)+'">Preparar borrador</button>':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
 }
 var ENL={};
 function enlaceBtns(id){return ENL[id]?'<button class="ok" data-en="copiar">Copiar enlace</button><button class="no" data-en="off">Apagar</button>':'<button class="no" data-en="on">Activar enlace</button>'}
@@ -129,7 +130,7 @@ document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-a]');if(!b)return;var c=b.closest('[data-id]');var a=b.dataset.a;var forzar=false;
   if(a==='aprobar'){
     if(c.dataset.nivel==='rojo'){if(!confirm('Esta oferta tiene avisos en ROJO (SMIC, discriminación o spam). ¿Publicarla igual?'))return;forzar=true}
-    else if(!confirm('¿Publicar esta oferta ahora?'))return}
+    else if(!confirm('¿Publicar esta oferta ahora?'+(+c.dataset.rep?' Se retirarán '+c.dataset.rep+' oferta(s) anterior(es) de este empleador.':'')))return}
   if(a==='retirar'&&!confirm('¿Retirar esta oferta del sitio y de la app?'))return;
   var txt=b.textContent;b.disabled=true;b.textContent='…';
   var inp=c.querySelector('input');
@@ -214,6 +215,31 @@ function previewFact(id){
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-a="fact"]');if(b){ev.stopPropagation();abrirFact(b.dataset.pid)}
+},true);
+
+function abrirPreparar(id){
+  req({method:'POST',body:JSON.stringify({id:id,accion:'preparar'})}).then(function(m){
+    var o=m.propuesta,sel='<select data-k="titulo"><option value="">— Elegí un título —</option>'+m.titulos.map(function(t){return '<option'+(t===o.titulo?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
+    var campos=[['localidad','Localidad'],['region','Región'],['salario','Salario'],['frances_minimo','Francés mínimo (ninguno, A1…C2)'],['temporada','Temporada'],['horario','Horario'],['tipo_establecimiento','Tipo de establecimiento']];
+    var g=campos.map(function(c){return '<div><label>'+c[1]+'</label><input data-k="'+c[0]+'" value="'+esc(o[c[0]])+'"></div>'}).join('');
+    var ya=(m.ya_publicadas||[]).length?'<label>Este empleador ya tiene ofertas publicadas. Tildá las que se retiran al aprobar la nueva:</label>'+m.ya_publicadas.map(function(r){return '<label style="display:flex;gap:8px;align-items:center;color:#0B1426;font-size:14px;margin:6px 0"><input type="checkbox" data-rep="'+esc(r.id)+'" style="width:auto"> '+esc(r.titulo)+' · '+esc(r.localidad)+' · '+esc(String(r.created_at).slice(0,10))+'</label>'}).join(''):'';
+    $('md').innerHTML='<h2>Preparar borrador</h2><p class="m">Revisá y corregí. Crea el borrador sin publicarlo: después lo aprobás desde la lista.</p>'
+      +'<label>Título (lista de la app)</label>'+sel+'<div class="g">'+g+'</div>'
+      +'<label>Alojamiento</label><select data-k="alojamiento"><option value="">Sin dato</option><option value="true"'+(o.alojamiento===true?' selected':'')+'>Sí</option><option value="false"'+(o.alojamiento===false?' selected':'')+'>No</option></select>'
+      +'<label>Descripción (español)</label><textarea data-k="descripcion_es">'+esc(o.descripcion_es)+'</textarea>'
+      +'<details><summary>Original en francés (no editable)</summary><p>'+esc(o.descripcion_fr)+'</p></details>'+ya
+      +'<div class="b"><button class="no" id="mc">Cancelar</button><button class="ok" id="mg">Crear borrador</button></div><p id="me" style="color:#b00020;font-size:14px"></p>';
+    $('mo').hidden=false;$('mc').onclick=cerrarModal;
+    $('mg').onclick=function(){var campos={},rep=[];[].forEach.call($('md').querySelectorAll('[data-k]'),function(el){var k=el.dataset.k,v=el.value;if(k==='alojamiento')v=v==='true'?true:v==='false'?false:null;campos[k]=v});
+      [].forEach.call($('md').querySelectorAll('input[data-rep]:checked'),function(el){rep.push(el.dataset.rep)});
+      if(!campos.titulo){$('me').textContent='Elegí un título de la lista.';return}
+      $('mg').disabled=true;$('mg').textContent='Creando…';
+      req({method:'POST',body:JSON.stringify({id:id,accion:'preparar',crear:true,campos:campos,reemplaza:rep})}).then(function(){cerrarModal();cargar()})
+       .catch(function(e){$('me').textContent=e.message;$('mg').disabled=false;$('mg').textContent='Crear borrador'})}
+  }).catch(function(e){alert(e.message)})
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-a="preparar"]');if(b){ev.stopPropagation();abrirPreparar(b.dataset.pid)}
 },true);
 function abrirPedido(id){
   req({method:'POST',body:JSON.stringify({id:id,accion:'pedir_datos'})}).then(function(m){
