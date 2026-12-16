@@ -220,7 +220,7 @@ document.addEventListener('click',function(ev){
 function abrirPreparar(id){
   req({method:'POST',body:JSON.stringify({id:id,accion:'preparar'})}).then(function(m){
     var o=m.propuesta,sel='<select data-k="titulo"><option value="">— Elegí un título —</option>'+m.titulos.map(function(t){return '<option'+(t===o.titulo?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>';
-    var campos=[['localidad','Localidad'],['region','Región'],['salario','Salario'],['frances_minimo','Francés mínimo (ninguno, A1…C2)'],['temporada','Temporada'],['horario','Horario'],['tipo_establecimiento','Tipo de establecimiento']];
+    var campos=[['localidad','Localidad'],['region','Región'],['salario','Salario (el ~ del principio lo marca como estimado: ponelo solo si el empleador no lo declaró)'],['frances_minimo','Francés mínimo (ninguno, A1…C2)'],['temporada','Temporada'],['horario','Horario'],['tipo_establecimiento','Tipo de establecimiento']];
     var g=campos.map(function(c){return '<div><label>'+c[1]+'</label><input data-k="'+c[0]+'" value="'+esc(o[c[0]])+'"></div>'}).join('');
     var ya=(m.ya_publicadas||[]).length?'<label>Este empleador ya tiene ofertas publicadas. Tildá las que se retiran al aprobar la nueva:</label>'+m.ya_publicadas.map(function(r){return '<label style="display:flex;gap:8px;align-items:center;color:#0B1426;font-size:14px;margin:6px 0"><input type="checkbox" data-rep="'+esc(r.id)+'" style="width:auto"> '+esc(r.titulo)+' · '+esc(r.localidad)+' · '+esc(String(r.created_at).slice(0,10))+'</label>'}).join(''):'';
     $('md').innerHTML='<h2>Preparar borrador</h2><p class="m">Revisá y corregí. Crea el borrador sin publicarlo: después lo aprobás desde la lista.</p>'
