@@ -39,3 +39,7 @@
 
 .est{display:inline-block;margin-left:6px;vertical-align:middle;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(11,20,38,.5);border:1px solid rgba(11,20,38,.22);border-radius:999px;padding:1px 7px;line-height:1.5;white-space:nowrap}
 .of-mas{display:flex;justify-content:center;margin:24px 0}.of-mas[hidden]{display:none}.of-mas button{font:600 14px Inter,sans-serif;color:var(--cobalt);background:#fff;border:1px solid rgba(10,58,242,.35);border-radius:999px;padding:10px 22px;cursor:pointer}.of-mas button:hover{background:rgba(10,58,242,.06)}
+
+.oc-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.est-p{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.est-p.inv{background:#0A3AF2;color:#fff}.est-p.ver{background:#FFE08A;color:#6B4A00}

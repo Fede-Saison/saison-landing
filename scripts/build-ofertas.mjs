@@ -9,7 +9,7 @@ import { leerOfertas } from "./leer-ofertas.mjs";
 
 const URL_ = process.env.SUPABASE_URL, ANON = process.env.SUPABASE_ANON_KEY;
 const APP = "https://app.saisonfr.com";
-const COLS = "id,titulo,region,localidad,puesto,salario,alojamiento,alojamiento_nota,descripcion,temporada,horario,contrato,tipo_establecimiento,fecha_publicacion,created_at";
+const COLS = "id,titulo,region,localidad,puesto,salario,alojamiento,alojamiento_nota,descripcion,temporada,horario,contrato,tipo_establecimiento,fecha_publicacion,created_at,estacion";
 const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap";
 const MIN_PAGINA = 5;      // regiones/puestos con menos ofertas no tienen pagina propia (contenido pobre)
 const MAX_LISTA = 120;     // ofertas por pagina de listado
@@ -60,9 +60,12 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 const w = (f, c) => { mkdirSync(f.split("/").slice(0, -1).join("/") || ".", { recursive: true }); writeFileSync(f, c); };
 
 const lugar = (o) => `${esc(o.localidad)}${o.region && o.region !== "Otras" ? " · " + esc(o.region) : ""}`;
+const SVG_INV = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>`;
+const SVG_VER = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+const estPill = (o) => (o.estacion === "invierno" ? `<span class="est-p inv">${SVG_INV}Invierno</span>` : o.estacion === "verano" ? `<span class="est-p ver">${SVG_VER}Verano</span>` : "");
 function card(o) {
   const det = [limpio(o.contrato) && esc(o.contrato), limpio(o.salario) && salarioHtml(o.salario)].filter(Boolean).join(" · ");
-  return `<a class="ocard" href="${o.url}" data-aloj="${o.alojamiento ? 1 : 0}"><div class="oc-main"><div class="oc-t">${esc(o.titulo)}</div><div class="oc-s">${lugar(o)}</div>${det ? `<div class="oc-d">${det}</div>` : ""}</div><span class="badge ${o.alojamiento ? "si" : "no"}">${o.alojamiento ? "Alojamiento incluido" : "Sin alojamiento"}</span></a>`;
+  return `<a class="ocard" href="${o.url}" data-aloj="${o.alojamiento ? 1 : 0}"><div class="oc-main"><div class="oc-t">${esc(o.titulo)}</div><div class="oc-s">${lugar(o)}</div>${det ? `<div class="oc-d">${det}</div>` : ""}</div><div class="oc-r">${estPill(o)}<span class="badge ${o.alojamiento ? "si" : "no"}">${o.alojamiento ? "Alojamiento incluido" : "Sin alojamiento"}</span></div></a>`;
 }
 const TOG = `<button type="button" class="tog" id="tog-aloj" aria-pressed="false"><span class="tog-t"><span class="tog-k"></span></span>Solo con alojamiento incluido</button>`;
 const chipsNav = (act) => `<div class="chips-nav"><a class="cn${act === "todas" ? " on" : ""}" href="/ofertas/">Todas</a><a class="cn${act === "aloj" ? " on" : ""}" href="/ofertas/con-alojamiento/">Con alojamiento</a>${regPag.map((r) => `<a class="cn${act === "r-" + r.slug ? " on" : ""}" href="/ofertas/region/${r.slug}/">${esc(r.nombre)}</a>`).join("")}${puePag.map((p) => `<a class="cn${act === "p-" + p.slug ? " on" : ""}" href="/ofertas/puesto/${p.slug}/">${esc(p.nombre)}</a>`).join("")}</div>`;
