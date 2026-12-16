@@ -92,26 +92,33 @@ function pintarCola(j){
     +'<input placeholder="Motivo si rechazás (opcional)">'
     +'<div class="b"><button class="no" data-a="rechazar">Rechazar</button>'+((p.formule_souhaitee==='tri'||p.formule_souhaitee==='selection')?'<button class="no" data-a="fact" data-pid="'+esc(p.id)+'">Facturación</button>':'')+(p.se_puede_pedir?'<button class="no" data-a="pedir" data-pid="'+esc(p.id)+'">'+(p.datos_pedidos_en?'Datos pedidos · ver':'Pedir datos')+'</button>':'')+(crudo?'<button class="ok" data-a="preparar" data-pid="'+esc(p.id)+'">Preparar borrador</button>':'<button class="no" data-a="editar" data-oid="'+esc(p.oferta_id)+'">Editar</button><button class="ok" data-a="aprobar">Aprobar y publicar</button>')+'</div></div>'}).join('')
 }
-var ENL={};
-function enlaceBtns(id){return ENL[id]?'<button class="ok" data-en="copiar">Copiar enlace</button><button class="no" data-en="off">Apagar</button>':'<button class="no" data-en="on">Activar enlace</button>'}
+var ENL={},APP=null;
+function enlaceBtns(id){return (APP?(APP[id]?'<button class="ok" data-en="app-off">En la app: sí</button>':'<button class="no" data-en="app-on">Recibir en la app</button>'):'')+(ENL[id]?'<button class="ok" data-en="copiar">Copiar enlace</button><button class="no" data-en="off">Apagar</button>':'<button class="no" data-en="on">Activar enlace</button>')}
 function pintarPublicadas(j){
   $('s').textContent=j.activas+' ofertas activas · se muestran las últimas '+j.items.length;
   $('l').innerHTML='<div class="c">'+j.items.map(function(o){return '<div class="f" data-id="'+esc(o.id)+'"><span class="tt" data-edit="'+esc(o.id)+'"><b>'+esc(o.titulo)+'</b> · '+esc(o.localidad)+'<br><span class="m" style="margin:0">'+esc(o.salario||'')+' · '+esc((o.created_at||'').slice(0,10))+(o.activa?'':' · inactiva')+' · tocá para editar</span></span><span class="en" style="display:flex;gap:6px;flex:none">'+enlaceBtns(o.id)+'<button class="no" data-a="retirar">Retirar</button></span></div>'}).join('')+'</div>';
-  fetch(SB+'/functions/v1/enlace-oferta',{headers:{authorization:'Bearer '+T}}).then(leer).then(function(r){ENL={};(r.ids||[]).forEach(function(i){ENL[i]=1});[].forEach.call(document.querySelectorAll('#l .f[data-id]'),function(f){var s=f.querySelector('.en');if(s)s.innerHTML=enlaceBtns(f.dataset.id)+'<button class="no" data-a="retirar">Retirar</button>'})}).catch(function(){})
+  fetch(SB+'/functions/v1/enlace-oferta',{headers:{authorization:'Bearer '+T}}).then(leer).then(function(r){ENL={};(r.ids||[]).forEach(function(i){ENL[i]=1});APP=null;if(r.app_ids){APP={};r.app_ids.forEach(function(i){APP[i]=1})}[].forEach.call(document.querySelectorAll('#l .f[data-id]'),function(f){var s=f.querySelector('.en');if(s)s.innerHTML=enlaceBtns(f.dataset.id)+'<button class="no" data-a="retirar">Retirar</button>'})}).catch(function(){})
 }
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-en]');if(!b)return;var f=b.closest('[data-id]');var id=f.dataset.id;var a=b.dataset.en;
   if(a==='copiar'){var url='https://www.saisonfr.com/postuler/?o='+id;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='Copiado'}).catch(function(){prompt('Copiá este enlace:',url)});return}
+  if(a==='app-on'||a==='app-off'){
+    var on=a==='app-on';
+    if(!confirm(on?'¿Esta oferta pasa a recibir postulaciones dentro de la app? Los candidatos dejan de ver el email del empleador.':'¿Apagar la postulación en la app? La oferta vuelve a entregar el email del empleador.'))return;
+    b.disabled=true;
+    fetch(SB+'/functions/v1/enlace-oferta',{method:'POST',headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:JSON.stringify({id:id,canal:'app',activo:on})}).then(leer).then(function(){if(on)APP[id]=1;else delete APP[id];f.querySelector('.en').innerHTML=enlaceBtns(id)+'<button class="no" data-a="retirar">Retirar</button>'}).catch(function(e){alert(e.message);b.disabled=false});
+    return;
+  }
   if(a==='off'&&!confirm('¿Apagar el enlace de candidatura? Quien lo tenga ya no podrá postular.'))return;
   b.disabled=true;
   fetch(SB+'/functions/v1/enlace-oferta',{method:'POST',headers:{authorization:'Bearer '+T,'content-type':'application/json'},body:JSON.stringify({id:id,activo:a==='on'})}).then(leer).then(function(){if(a==='on')ENL[id]=1;else delete ENL[id];f.querySelector('.en').innerHTML=enlaceBtns(id)+'<button class="no" data-a="retirar">Retirar</button>'}).catch(function(e){alert(e.message);b.disabled=false})
 });
 function pintarCand(j){
-  var it=j.items||[];$('s').textContent=it.length+' candidaturas por enlace (las mejores primero). El empleador no ve nada hasta que preseleccionás.';
+  var it=j.items||[];$('s').textContent=it.length+' candidaturas (las mejores primero). El empleador no ve nada hasta que preseleccionás.';
   if(!it.length){$('l').innerHTML='<div class="c">No hay candidaturas por revisar.</div>';return}
   var g={};it.forEach(function(c){var k=c.oferta_id||'';(g[k]=g[k]||{t:c.oferta_titulo,l:[]}).l.push(c)});
   $('l').innerHTML=Object.keys(g).map(function(k){return '<div class="c"><h2>'+esc(g[k].t||'Oferta')+' · '+g[k].l.length+'</h2>'+g[k].l.map(function(c){var p=c.perfil||{};var sem=p.semaforo==='verde'?'ok':p.semaforo;
-    return '<div class="f" data-cid="'+esc(c.id)+'"><span><b>'+esc(p.nombre)+'</b> <span class="sem '+esc(sem)+'">'+esc(p.score)+'</span>'+(c.estado==='preseleccionada'?' <span class="sem ok">Preseleccionada</span>':'')+'<br><span class="m" style="margin:0">'+esc([p.pais,'francés '+(p.frances||'?'),p.documentacion,p.disponibilidad].filter(Boolean).join(' · '))+(p.vivier_estado==='incluido'?' · acepta vivier':'')+' · '+esc(p.email)+'</span></span><span style="display:flex;gap:6px;flex:none">'+(c.cv_path?'<button class="no" data-ca="cv">CV</button>':'')+(c.estado==='preseleccionada'?'<button class="no" data-ca="sin_confirmar">Quitar</button>':'<button class="ok" data-ca="preseleccionada">Preseleccionar</button>')+'<button class="no" data-ca="rechazada">Descartar</button></span></div>'}).join('')+'</div>'}).join('')
+    return '<div class="f" data-cid="'+esc(c.id)+'"><span><b>'+esc(p.nombre)+'</b> <span class="sem '+esc(sem)+'">'+esc(p.score)+'</span>'+(c.estado==='preseleccionada'?' <span class="sem ok">Preseleccionada</span>':'')+(c.origen==='app'?' · por la app':c.origen==='enlace_empleador'?' · por enlace':'')+'<br><span class="m" style="margin:0">'+esc([p.pais,'francés '+(p.frances||'?'),p.documentacion,p.disponibilidad].filter(Boolean).join(' · '))+(p.vivier_estado==='incluido'?' · acepta vivier':'')+' · '+esc(p.email)+'</span></span><span style="display:flex;gap:6px;flex:none">'+(c.cv_path?'<button class="no" data-ca="cv">CV</button>':'')+(c.estado==='preseleccionada'?'<button class="no" data-ca="sin_confirmar">Quitar</button>':'<button class="ok" data-ca="preseleccionada">Preseleccionar</button>')+'<button class="no" data-ca="rechazada">Descartar</button></span></div>'}).join('')+'</div>'}).join('')
 }
 function cargar(){
   if(!T){salir();return}
