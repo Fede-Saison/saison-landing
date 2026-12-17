@@ -47,6 +47,14 @@
       "destination": "/postuler/demi-chef-morzine.html"
     },
     {
+      "source": "/postuler",
+      "destination": "/postuler/base.html"
+    },
+    {
+      "source": "/postuler/",
+      "destination": "/postuler/base.html"
+    },
+    {
       "source": "/profesores/:slug",
       "destination": "/profesores/ficha.html"
     },

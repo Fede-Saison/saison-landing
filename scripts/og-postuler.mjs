@@ -1,5 +1,5 @@
 // Vista previa (WhatsApp, Facebook, etc.) de los enlaces /postuler?o=<id> de ofertas privadas.
-// Los crawlers no ejecutan JS: por cada enlace se genera la imagen 1200x630 y una copia de postuler/index.html con las etiquetas og:*.
+// Los crawlers no ejecutan JS: por cada enlace se genera la imagen 1200x630 y una copia de postuler/base.html con las etiquetas og:*.
 // Vercel sirve esa copia solo cuando el enlace trae ese ?o= (reglas "has" en vercel.json: agregar una por cada oferta nueva).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { ogCard } from "./og-card.mjs";
@@ -14,7 +14,7 @@ const LINKS = [
 ];
 
 mkdirSync("og/postuler", { recursive: true });
-const base = readFileSync("postuler/index.html", "utf8");
+const base = readFileSync("postuler/base.html", "utf8");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 for (const l of LINKS) {
   writeFileSync(`og/postuler/${l.slug}.png`, await ogCard({ kicker: l.kicker, titulo: l.titulo, linea: l.linea, chip: l.chip, pie: l.pie }));
