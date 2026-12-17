@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/build-profesores.mjs && node scripts/build-ofertas.mjs && node scripts/build-home.mjs && node scripts/apply-nav.mjs && node scripts/apply-og.mjs && node scripts/check-og.mjs || true",
+  "buildCommand": "node scripts/build-profesores.mjs && node scripts/build-ofertas.mjs && node scripts/build-home.mjs && node scripts/apply-nav.mjs && node scripts/og-postuler.mjs && node scripts/apply-og.mjs && node scripts/check-og.mjs || true",
   "outputDirectory": ".",
   "redirects": [
     {
@@ -24,6 +24,28 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/postuler",
+      "has": [
+        {
+          "type": "query",
+          "key": "o",
+          "value": "4251c4ad-42b3-4efd-926b-2d017887bad8"
+        }
+      ],
+      "destination": "/postuler/demi-chef-morzine.html"
+    },
+    {
+      "source": "/postuler/",
+      "has": [
+        {
+          "type": "query",
+          "key": "o",
+          "value": "4251c4ad-42b3-4efd-926b-2d017887bad8"
+        }
+      ],
+      "destination": "/postuler/demi-chef-morzine.html"
+    },
     {
       "source": "/profesores/:slug",
       "destination": "/profesores/ficha.html"
