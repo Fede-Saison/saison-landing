@@ -33,7 +33,7 @@ input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px soli
 .f{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #efebdf;font-size:14px}.f:first-child{border-top:0}.f button{flex:none;padding:8px 12px;font-size:13px}
 </style></head><body>
 <h1>Saison · Interno</h1><p class="m" id="s"></p>
-<nav id="n" hidden><button class="t on" data-v="cola">Ofertas por revisar</button><button class="t" data-v="patrocinadas">Tri / Sélection</button><button class="t" data-v="publicadas">Publicadas</button><button class="t" data-v="cand">Candidaturas</button><a href="/revisar-cv/">CVs</a></nav>
+<nav id="n" hidden><button class="t on" data-v="cola">Ofertas por revisar</button><button class="t" data-v="patrocinadas">Tri / Sélection</button><button class="t" data-v="publicadas">Publicadas</button><button class="t" data-v="cand">Candidaturas</button><button class="t" data-v="viv">Vivier</button><a href="/revisar-cv/">CVs</a></nav>
 <div id="e"></div><div id="l">Cargando…</div><div id="mo" hidden><div id="md"></div></div>
 <script>
 var PROD=/(^|\.)saisonfr\.com$/.test(location.hostname);
@@ -116,7 +116,7 @@ function pintarCand(j){
 function cargar(){
   if(!T){salir();return}
   $('n').hidden=false;$('e').textContent='';
-  (V==='cand'?fetch(SB+'/functions/v1/revisar-candidaturas?vista=lista',{headers:{authorization:'Bearer '+T}}).then(leer):req(null,'?vista='+V)).then(function(j){$('s').textContent='';V==='cola'?pintarCola(j):V==='patrocinadas'?pintarPatro(j):V==='cand'?pintarCand(j):pintarPublicadas(j)})
+  (V==='cand'?fetch(SB+'/functions/v1/revisar-candidaturas?vista=lista',{headers:{authorization:'Bearer '+T}}).then(leer):V==='viv'?fetch(SB+'/functions/v1/revisar-vivier',{headers:{authorization:'Bearer '+T}}).then(leer):req(null,'?vista='+V)).then(function(j){$('s').textContent='';V==='cola'?pintarCola(j):V==='patrocinadas'?pintarPatro(j):V==='cand'?pintarCand(j):V==='viv'?pintarViv(j):pintarPublicadas(j)})
    .catch(function(e){if(e.status===401){salir('Tu sesión venció. Volvé a entrar.');return}$('l').textContent='';fallo(e)})
 }
 document.addEventListener('click',function(ev){
@@ -256,5 +256,50 @@ function abrirPedido(id){
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-a="pedir"]');if(b){ev.stopPropagation();abrirPedido(b.dataset.pid)}
 },true);
+var VIV=[],VF={q:'',puesto:'',fr:'',doc:'',cv:false,ok:false,act:false,reg:''};
+var FRN={'A1':1,'A2':2,'B1':3,'B2':4,'C1':5,'C2':6};
+function frNivel(t){var m=/^(A1|A2|B1|B2|C1|C2)/.exec(t||'');return m?FRN[m[1]]:0}
+function dias(d){return d?Math.floor((Date.now()-new Date(d).getTime())/864e5):9999}
+function opts(arr,sel){return '<option value="">Todos</option>'+arr.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
+function uniq(k){var o={};VIV.forEach(function(p){String(p[k]||'').split(' | ').forEach(function(x){x=x.trim();if(x)o[x]=1})});return Object.keys(o).sort()}
+function pintarViv(j){
+  VIV=j.items||[];$('s').textContent='';
+  $('l').innerHTML='<div class="c" id="vf"><h2>Vivier</h2><p class="m" id="vn"></p>'
+   +'<input id="vq" placeholder="Buscar por nombre" value="'+esc(VF.q)+'">'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'
+   +'<select id="vp" style="padding:10px;border-radius:8px;border:1px solid #d6d1c2">'+opts(uniq('puesto'),VF.puesto)+'</select>'
+   +'<select id="vr" style="padding:10px;border-radius:8px;border:1px solid #d6d1c2">'+opts(uniq('region_destino'),VF.reg)+'</select>'
+   +'<select id="vd" style="padding:10px;border-radius:8px;border:1px solid #d6d1c2">'+opts(uniq('documentacion'),VF.doc)+'</select>'
+   +'<select id="vfr" style="padding:10px;border-radius:8px;border:1px solid #d6d1c2"><option value="">Francés: todos</option>'+['A2','B1','B2','C1'].map(function(x){return '<option value="'+x+'"'+(VF.fr===x?' selected':'')+'>Francés '+x+' o más</option>'}).join('')+'</select></div>'
+   +'<p style="margin:10px 0 0;font-size:14px"><label><input type="checkbox" id="vc"'+(VF.cv?' checked':'')+' style="width:auto;margin:0 6px 0 0">Con CV</label> &nbsp; <label><input type="checkbox" id="vo"'+(VF.ok?' checked':'')+' style="width:auto;margin:0 6px 0 0">Con permiso para compartir con empleadores</label> &nbsp; <label><input type="checkbox" id="va"'+(VF.act?' checked':'')+' style="width:auto;margin:0 6px 0 0">Activos en los últimos 14 días</label></p></div><div id="vl"></div>';
+  listaViv()
+}
+function listaViv(){
+  var q=VF.q.toLowerCase();
+  var r=VIV.filter(function(p){
+    if(q&&String(p.nombre||'').toLowerCase().indexOf(q)<0)return false;
+    if(VF.puesto&&String(p.puesto||'').indexOf(VF.puesto)<0)return false;
+    if(VF.reg&&p.region_destino!==VF.reg)return false;
+    if(VF.doc&&p.documentacion!==VF.doc)return false;
+    if(VF.fr&&frNivel(p.frances)<FRN[VF.fr])return false;
+    if(VF.cv&&!p.tiene_cv)return false;
+    if(VF.ok&&!p.consiente)return false;
+    if(VF.act&&dias(p.ultima_actividad)>14)return false;
+    return true});
+  $('vn').textContent=r.length+' de '+VIV.length+' personas en el vivier (ordenadas por puntaje). Mostrando hasta 60.';
+  $('vl').innerHTML='<div class="c">'+(r.length?r.slice(0,60).map(function(p){var sem=p.semaforo==='verde'?'ok':p.semaforo;var d=dias(p.ultima_actividad);
+    return '<div class="f" data-vid="'+esc(p.id)+'"><span><b>'+esc((p.nombre||'').trim())+'</b> <span class="sem '+esc(sem)+'">'+esc(p.score)+'</span>'
+     +(p.consiente?' <span class="sem ok">Puede compartirse</span>':' <span class="sem amarillo">Sin permiso</span>')
+     +'<br><span class="m" style="margin:0">'+esc([p.puesto,'francés '+(String(p.frances||'?').split(' ')[0]),p.documentacion,p.region_destino,p.disponibilidad].filter(Boolean).join(' · '))
+     +'<br>Última actividad: '+(d>=9999?'sin datos':'hace '+d+' d')+(p.estado_disponibilidad&&p.estado_disponibilidad!=='sin_confirmar'?' · disponibilidad: '+esc(p.estado_disponibilidad):' · disponibilidad sin confirmar')
+     +(p.whatsapp?' · WhatsApp '+esc(p.whatsapp):'')+'</span></span>'
+     +'<span style="display:flex;gap:6px;flex:none">'+(p.tiene_cv?'<button class="ok" data-vv="cv">Ver CV</button>':'<span class="m" style="margin:0">Sin CV</span>')+'</span></div>'}).join(''):'Nadie coincide con estos filtros.')+'</div>'
+}
+document.addEventListener('input',function(ev){var t=ev.target;if(!t.closest||!t.closest('#vf'))return;
+  VF.q=$('vq').value;VF.puesto=$('vp').value;VF.reg=$('vr').value;VF.doc=$('vd').value;VF.fr=$('vfr').value;VF.cv=$('vc').checked;VF.ok=$('vo').checked;VF.act=$('va').checked;listaViv()});
+document.addEventListener('click',function(ev){var b=ev.target.closest('button[data-vv="cv"]');if(!b)return;var c=b.closest('[data-vid]');
+  var w=window.open('','_blank');b.disabled=true;
+  fetch(SB+'/functions/v1/revisar-vivier?vista=cv&id='+encodeURIComponent(c.dataset.vid),{headers:{authorization:'Bearer '+T}}).then(leer).then(function(j){w.location=j.url}).catch(function(e){if(w)w.close();alert(e.message)}).then(function(){b.disabled=false})});
+
 cargar();
 </script></body></html>
